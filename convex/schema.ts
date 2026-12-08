@@ -57,6 +57,7 @@ export default defineSchema({
     work: v.string(),
     trainingTime: v.string(),
     split: v.optional(v.string()), // "ganzkoerper" | "split2" | "split3" | "split4"
+    focus: v.optional(v.string()), // "ausgewogen" | "oberkoerper" | "beine_po" | "arme" | "rumpf"
     consentAt: v.number(),
     updatedAt: v.number(),
   }).index("by_device", ["deviceId"]),
@@ -64,7 +65,9 @@ export default defineSchema({
   plans: defineTable({
     deviceId: v.string(),
     createdAt: v.number(),
-    source: v.string(), // "ai" | "standard"
+    source: v.string(), // "ai" | "standard" | "basis" | "custom"
+    name: v.optional(v.string()),
+    edited: v.optional(v.boolean()),
     summary: v.string(),
     notes: v.array(v.string()),
     days: v.array(planDay),

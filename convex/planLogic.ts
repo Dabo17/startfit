@@ -7,6 +7,7 @@ export type Experience = "nie" | "unter6" | "neustart" | "aktiv";
 export type Work = "sitzend" | "gemischt" | "schwer";
 export type TrainingTime = "morgens" | "mittags" | "abends" | "wechselnd";
 export type Split = "ganzkoerper" | "split2" | "split3" | "split4";
+export type Focus = "ausgewogen" | "oberkoerper" | "beine_po" | "arme" | "rumpf";
 
 export type ProfileInput = {
   goal: Goal;
@@ -17,6 +18,7 @@ export type ProfileInput = {
   work: Work;
   trainingTime: TrainingTime;
   split?: Split;
+  focus?: Focus;
   age?: number;
 };
 
@@ -68,6 +70,13 @@ export const LABELS = {
     mittags: "Mittags",
     abends: "Abends",
     wechselnd: "Wechselnd (z. B. Schicht)",
+  },
+  focus: {
+    ausgewogen: "Ausgewogen",
+    oberkoerper: "Oberkörper",
+    beine_po: "Beine & Po",
+    arme: "Arme",
+    rumpf: "Bauch & Rumpf",
   },
   split: {
     ganzkoerper: "Ganzkörperplan",
@@ -197,6 +206,14 @@ const SKIP_FOR: Partial<Record<Experience, string[]>> = {
   aktiv: ["liegestuetz_erhoeht"],
 };
 
+const FOCUS_GROUPS: Record<Focus, Group[]> = {
+  ausgewogen: [],
+  oberkoerper: ["brust", "ruecken", "schultern"],
+  beine_po: ["beine", "po"],
+  arme: ["bizeps", "trizeps"],
+  rumpf: ["bauch"],
+};
+
 function pickFromGroup(
   location: Location,
   group: Group,
@@ -205,9 +222,18 @@ function pickFromGroup(
   experience: Experience,
 ): Exercise | null {
   const skip = SKIP_FOR[experience] ?? [];
+  const pro = experience === "aktiv";
   const c = exercisesForLocation(location)
-    .filter((e) => e.group === group && e.category === "kraft" && !used.has(e.id) && !skip.includes(e.id))
-    .sort((a, b) => EQUIP_ORDER[a.equipment] - EQUIP_ORDER[b.equipment]);
+    .filter(
+      (e) =>
+        e.group === group &&
+        e.category === "kraft" &&
+        !used.has(e.id) &&
+        !skip.includes(e.id) &&
+        (pro || !e.advanced), // Fortgeschrittene Übungen nur für aktiv Trainierende
+    )
+    // Aktive bekommen zuerst die anspruchsvollen Grundübungen, Einsteiger geführte Maschinen
+    .sort((a, b) => (pro ? Number(!!b.advanced) - Number(!!a.advanced) : 0) || EQUIP_ORDER[a.equipment] - EQUIP_ORDER[b.equipment]);
   if (c.length === 0) return null;
   return c[variant % c.length];
 }
@@ -236,7 +262,10 @@ export function buildStandardPlan(p: ProfileInput): PlanData {
   if (p.work === "schwer") maxStrength -= 1; // weniger Volumen bei körperlich schwerer Arbeit
 
   const planDays: PlanDay[] = Array.from({ length: days }, (_, dayIndex) => {
-    const session = sessions[dayIndex % sessions.length];
+    const base = sessions[dayIndex % sessions.length];
+    // Schwerpunkt: passende Muskelgruppen kommen zuerst und zusätzlich in die Einheit
+    const focusGroups = FOCUS_GROUPS[p.focus ?? "ausgewogen"].filter((g) => split === "ganzkoerper" || base.groups.includes(g));
+    const session = focusGroups.length ? { ...base, groups: [...focusGroups, ...base.groups] } : base;
     const variant = Math.floor(dayIndex / sessions.length);
     const used = new Set<string>();
     const exercises: PlanExercise[] = [];
@@ -285,10 +314,11 @@ export function buildStandardPlan(p: ProfileInput): PlanData {
     const rest = minutes - warmupMin - strengthMin() - cardioMin - cooldownMin;
     if (rest >= 4) cardioMin = Math.min(cardioCap, Math.max(5, cardioMin + rest));
     if (cardioMin > 0) {
-      const gymCardio = ["ergometer", "crosstrainer"];
+      const gymCardio = ["ergometer", "crosstrainer", "rudergeraet", "laufband"];
+      const homeIntervals = p.experience === "aktiv" ? ["burpees", "seilspringen", "mountain_climbers"] : ["hampelmann", "mountain_climbers", "seilspringen"];
       let id: string;
-      if (p.location === "gym") id = gymCardio[dayIndex % 2];
-      else id = cardioMin > 10 ? "joggen" : dayIndex % 2 === 0 ? "hampelmann" : "mountain_climbers";
+      if (p.location === "gym") id = gymCardio[dayIndex % gymCardio.length];
+      else id = cardioMin > 10 ? "joggen" : homeIntervals[dayIndex % homeIntervals.length];
       const ex = EXERCISE_BY_ID[id];
       const continuous = ex.equipment === "gym" || id === "joggen";
       exercises.push({
@@ -320,8 +350,9 @@ export function buildStandardPlan(p: ProfileInput): PlanData {
       `Deine Einheiten dauern ca. ${formatMinutes(longest)} statt ${formatMinutes(minutes)}: Mehr Volumen bringt auf deinem Niveau keinen zusätzlichen Nutzen, sondern erhöht nur das Verletzungsrisiko.`,
     );
 
+  const focusText = p.focus && p.focus !== "ausgewogen" ? `, Schwerpunkt ${LABELS.focus[p.focus]}` : "";
   return {
-    summary: `Dein Plan: ${days}× pro Woche je ca. ${formatMinutes(minutes)}, ${LABELS.split[split]}, ausgerichtet auf ${LABELS.goal[p.goal]} (${LABELS.location[p.location]}).`,
+    summary: `Dein Plan: ${days}× pro Woche je ca. ${formatMinutes(minutes)}, ${LABELS.split[split]}${focusText}, ausgerichtet auf ${LABELS.goal[p.goal]} (${LABELS.location[p.location]}).`,
     notes,
     days: planDays,
   };
@@ -332,6 +363,8 @@ export function buildNotes(p: ProfileInput): string[] {
   const split = p.split ?? recommendedSplit(p.daysPerWeek);
   if (split === "ganzkoerper" && p.daysPerWeek >= 5)
     notes.push("Ganzkörper an vielen Tagen: Halte die Intensität moderat – für 5+ Tage passt ein Split oft besser.");
+  if (p.focus && p.focus !== "ausgewogen")
+    notes.push(`Schwerpunkt ${LABELS.focus[p.focus]}: Diese Muskelgruppen bekommen in deinen Einheiten mehr Übungen und stehen am Anfang, wenn du noch frisch bist.`);
   if (split !== "ganzkoerper")
     notes.push(`${LABELS.split[split]}: Jede Einheit trainiert andere Muskelgruppen, damit sich die übrigen erholen können.`);
   if (p.daysPerWeek >= 6)
@@ -408,4 +441,51 @@ export function validateAiPlan(raw: any, skeleton: PlanData, p: ProfileInput): P
     notes: skeleton.notes,
     days,
   };
+}
+
+/** Geschätzte Dauer einer Einheit in Minuten (für Editor und eigene Pläne). */
+export function estimateDayMinutes(exercises: { exerciseId: string; sets: number; reps: string }[]): number {
+  let total = 0;
+  for (const e of exercises) {
+    const ex = EXERCISE_BY_ID[e.exerciseId];
+    if (!ex) continue;
+    const min = e.reps.match(/(\d+)\s*Min/i);
+    if (min) {
+      total += parseInt(min[1], 10) * Math.max(1, e.sets);
+      continue;
+    }
+    if (ex.category === "mobilitaet") total += 3;
+    else if (ex.category === "ausdauer") total += Math.max(1, e.sets) * 1;
+    else total += Math.max(1, e.sets) * 2.5;
+  }
+  return Math.round(total);
+}
+
+export const REPS_OPTIONS = [
+  "6–8 Wdh.",
+  "8–12 Wdh.",
+  "10–12 Wdh.",
+  "12–15 Wdh.",
+  "15–20 Wdh.",
+  "8 Wdh.",
+  "20 Sek.",
+  "30 Sek.",
+  "45 Sek.",
+  "60 Sek.",
+  "30 Sek. je Seite",
+  "5 Min.",
+  "10 Min.",
+  "15 Min.",
+  "20 Min.",
+  "30 Min.",
+  "45 Min.",
+];
+
+/** Standardwerte, wenn eine Übung im Editor hinzugefügt wird. */
+export function defaultsFor(exerciseId: string, goal: Goal = "fitness"): { sets: number; reps: string } {
+  const ex = EXERCISE_BY_ID[exerciseId];
+  if (!ex) return { sets: 3, reps: "10–12 Wdh." };
+  if (ex.category === "mobilitaet") return { sets: 1, reps: repsFor(goal, ex) };
+  if (ex.category === "ausdauer") return ex.equipment === "gym" || ex.id === "joggen" ? { sets: 1, reps: "10 Min." } : { sets: 4, reps: "30 Sek." };
+  return { sets: 3, reps: repsFor(goal, ex) };
 }

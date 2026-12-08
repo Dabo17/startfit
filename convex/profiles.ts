@@ -11,6 +11,7 @@ export const profileFields = {
   work: v.string(),
   trainingTime: v.string(),
   split: v.string(),
+  focus: v.optional(v.string()),
 };
 
 export const get = query({

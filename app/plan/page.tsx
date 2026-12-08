@@ -27,6 +27,14 @@ export default function PlanPage() {
   const [openWhy, setOpenWhy] = useState<Record<string, boolean>>({});
   const [aiError, setAiError] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("gespeichert")) {
+      setSaved(true);
+      window.history.replaceState(null, "", "/plan");
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -73,10 +81,25 @@ export default function PlanPage() {
     <main className="shell">
       <div className="row between" style={{ marginBottom: 2 }}>
         <span className="eyebrow">Dein Wochenplan</span>
-        {plan.source === "ai" ? <span className="badge">✦ KI-generiert</span> : <span className="badge neutral">Standardplan</span>}
+        {plan.source === "custom" ? (
+          <span className="badge xp">Eigener Plan</span>
+        ) : plan.edited ? (
+          <span className="badge xp">Angepasst</span>
+        ) : plan.source === "ai" ? (
+          <span className="badge">✦ KI-generiert</span>
+        ) : (
+          <span className="badge neutral">Standardplan</span>
+        )}
       </div>
       <h1>{doneInPlan.length === 0 ? "Bereit für dein erstes Training?" : `Diese Woche ${doneThisWeek} von ${plan.days.length}`}</h1>
-      <p className="muted">{plan.summary}</p>
+      <p className="muted">{plan.name ? <strong style={{ color: "var(--ink)" }}>{plan.name}. </strong> : null}{plan.summary}</p>
+
+      {saved && <div className="banner info">Gespeichert. Dein Plan ist aktualisiert.</div>}
+
+      <div className="plan-actions">
+        <Link href="/plan/bearbeiten" className="btn secondary small" style={{ width: "100%", minHeight: 46 }}>Plan bearbeiten</Link>
+        <Link href="/plan/neu" className="btn secondary small" style={{ width: "100%", minHeight: 46 }}>Eigenen Plan erstellen</Link>
+      </div>
 
       {buddy !== undefined && (
         <Link href="/buddy" className="card mini-buddy" style={{ display: "flex" }}>
@@ -116,7 +139,7 @@ export default function PlanPage() {
         </Link>
       )}
 
-      {plan.source === "standard" && (
+      {plan.source === "standard" && !plan.edited && (
         <div className="banner">
           {aiError ?? "Das ist dein Standardplan für dein Ziel."} Du kannst mit diesem Plan sofort starten
           oder es nochmal mit der KI versuchen.

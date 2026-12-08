@@ -72,6 +72,7 @@ export default function ProfilePage() {
         ["Erfahrung", (LABELS.experience as any)[profile.experience]],
         ["Zeit", `${profile.daysPerWeek}× pro Woche · ${formatMinutes(profile.minutes)}`],
         ["Plan-Art", (LABELS.split as any)[profile.split ?? recommendedSplit(profile.daysPerWeek)]],
+        ["Schwerpunkt", (LABELS.focus as any)[profile.focus ?? "ausgewogen"]],
         ["Trainingsort", (LABELS.location as any)[profile.location]],
         ["Arbeit", (LABELS.work as any)[profile.work]],
         ["Trainingszeit", (LABELS.trainingTime as any)[profile.trainingTime]],

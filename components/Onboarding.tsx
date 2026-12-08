@@ -13,6 +13,7 @@ type Answers = {
   daysPerWeek?: number;
   minutes?: number;
   split?: string;
+  focus?: string;
   location?: string;
   work?: string;
   trainingTime?: string;
@@ -59,6 +60,13 @@ const SPLITS: Opt<string>[] = [
   { value: "split2", label: "2er-Split", sub: "Abwechselnd Oberkörper und Unterkörper" },
   { value: "split3", label: "3er-Split", sub: "Drücken (Brust, Schultern, Trizeps) · Ziehen (Rücken, Bizeps) · Beine" },
   { value: "split4", label: "4er-Split", sub: "Brust & Trizeps · Rücken & Bizeps · Beine & Po · Schultern & Bauch" },
+];
+const FOCUS: Opt<string>[] = [
+  { value: "ausgewogen", label: "Ausgewogen" },
+  { value: "oberkoerper", label: "Oberkörper" },
+  { value: "beine_po", label: "Beine & Po" },
+  { value: "arme", label: "Arme" },
+  { value: "rumpf", label: "Bauch & Rumpf" },
 ];
 const SPLIT_SESSIONS: Record<string, number> = { ganzkoerper: 1, split2: 2, split3: 3, split4: 4 };
 
@@ -185,7 +193,7 @@ export default function Onboarding({
   const generatePlan = useAction(api.ai.generatePlan);
 
   const [step, setStep] = useState(0);
-  const [a, setA] = useState<Answers>({ daysPerWeek: 3, minutes: 45, ...(initial ?? {}) });
+  const [a, setA] = useState<Answers>({ daysPerWeek: 3, minutes: 45, focus: "ausgewogen", ...(initial ?? {}) });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [ackMedical, setAckMedical] = useState(false);
   const [ackPrivacy, setAckPrivacy] = useState(false);
@@ -230,6 +238,7 @@ export default function Onboarding({
         daysPerWeek: days,
         minutes,
         split: a.split ?? recommended,
+        focus: a.focus ?? "ausgewogen",
         location: a.location!,
         work: a.work!,
         trainingTime: a.trainingTime!,
@@ -392,6 +401,22 @@ export default function Onboarding({
           />
           {errors.split && <div className="field-error">{errors.split}</div>}
           {splitWarning && <div className="banner" style={{ marginTop: 12 }}>{splitWarning}</div>}
+          <span className="field-label">Schwerpunkt</span>
+          <div className="seg" role="radiogroup" aria-label="Schwerpunkt">
+            {FOCUS.map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                role="radio"
+                aria-checked={a.focus === f.value}
+                className={a.focus === f.value ? "selected" : ""}
+                onClick={() => set({ focus: f.value })}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <p className="tiny" style={{ marginTop: 8 }}>Mit Schwerpunkt bekommen diese Muskeln mehr Übungen. Den Plan kannst du danach jederzeit selbst bearbeiten.</p>
         </>
       )}
       {step === 4 && (

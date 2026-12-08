@@ -168,6 +168,7 @@ function toProfileInput(p: any): ProfileInput {
     work: p.work,
     trainingTime: p.trainingTime,
     split: p.split ?? undefined,
+    focus: p.focus ?? undefined,
   };
 }
 
@@ -222,6 +223,7 @@ export const generatePlan = action({
 - Erfahrung: ${LABELS.experience[p.experience]}
 - Zeit: ${p.daysPerWeek} Tage pro Woche, je ${p.minutes} Minuten
 - Plan-Art: ${LABELS.split[p.split ?? recommendedSplit(p.daysPerWeek)]}
+- Schwerpunkt: ${LABELS.focus[p.focus ?? "ausgewogen"]}
 - Alter: ${p.age ?? "keine Angabe"}
 - Trainingsort: ${LABELS.location[p.location]}
 - Arbeit: ${LABELS.work[p.work]}
