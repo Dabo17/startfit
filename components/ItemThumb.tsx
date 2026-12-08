@@ -34,13 +34,37 @@ export default function ItemThumb({ item, avatar, base, size = 76 }: { item: Ite
       </div>
     );
   }
-  // Kopf und Extras: auf den Oberkörper zoomen, Schuhe: auf die Füße
+  // Auf die Körperstelle zoomen, an der das Item sitzt (Koordinaten relativ zur Figur)
   const eq = { ...base, [item.slot]: item.id };
-  const zoom = item.slot === "shoes" ? { scale: 1.9, y: "-62%" } : item.slot === "head" ? { scale: 1.7, y: "18%" } : { scale: 1.25, y: "6%" };
+  const focus: Record<string, [number, number]> = {
+    head: [0.5, 0.25],
+    shoes: [0.5, 0.88],
+    top: [0.5, 0.55],
+    sonnenbrille: [0.5, 0.34],
+    medaille: [0.5, 0.58],
+    hantel: [0.62, 0.66],
+    schweissbaender: [0.5, 0.62],
+  };
+  const zoom: Record<string, number> = { head: 1.75, shoes: 2.1, top: 1.05, sonnenbrille: 1.9, medaille: 1.6, hantel: 1.2, schweissbaender: 1.05 };
+  const key = item.slot === "accessory" ? item.id : item.slot;
+  const [fx, fy] = focus[key] ?? [0.5, 0.5];
+  const k = zoom[key] ?? 1.2;
+  const w = size * 0.8;
+  const h = w * 1.25;
   return (
-    <div style={{ width: size, height: size, overflow: "hidden", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
-      <div style={{ transform: `translateY(${zoom.y}) scale(${zoom.scale})`, transformOrigin: "50% 100%" }}>
-        <BuddyAvatar avatar={avatar} equipped={eq} mood="gut" size={size * 0.78} animate={false} />
+    <div style={{ width: size, height: size, overflow: "hidden", position: "relative" }}>
+      <div
+        style={{
+          position: "absolute",
+          left: size / 2 - fx * w,
+          top: size / 2 - fy * h,
+          width: w,
+          height: h,
+          transformOrigin: `${fx * 100}% ${fy * 100}%`,
+          transform: `scale(${k})`,
+        }}
+      >
+        <BuddyAvatar avatar={avatar} equipped={eq} mood="gut" size={w} animate={false} />
       </div>
     </div>
   );

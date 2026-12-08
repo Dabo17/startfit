@@ -331,7 +331,7 @@ ul.mistakes li { padding: 9px 12px; background: rgba(255, 107, 122, 0.1); color:
 }
 .avatar-mini > .stage, .fig > .stage { width: 100%; border: 0; border-radius: 16px; }
 .landing-title { font-family: var(--font-display); font-size: 44px; line-height: 0.98; font-weight: 800; letter-spacing: -0.035em; margin: 18px 0 12px; }
-.landing-title .line2 { display: block; color: var(--ink-2); }
+.landing-title .line2 { display: block; }
 .feature { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--line); }
 .feature:first-child { border-top: 0; }
 .feature .dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 6px; flex: 0 0 12px; }
