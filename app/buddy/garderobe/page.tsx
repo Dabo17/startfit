@@ -89,7 +89,7 @@ export default function Wardrobe() {
       <div style={{ position: "sticky", top: 8, zIndex: 3, marginBottom: 6 }}>
         <BuddyStage stage={equipped.stage} height={260}>
           <div style={{ marginBottom: 2 }}>
-            <BuddyAvatar avatar={g.buddy.avatar} equipped={equipped} mood="top" size={158} />
+            <BuddyAvatar avatar={g.buddy.avatar} equipped={equipped} mood="top" size={158} level={g.stats.level} />
           </div>
         </BuddyStage>
       </div>
@@ -118,7 +118,7 @@ export default function Wardrobe() {
               {isNew(item) && <span className="tag-new">Neu</span>}
               {!open && <span className="lock" aria-hidden><Icon name="lock" size={14} /></span>}
               <div className="thumb">
-                <ItemThumb item={item} avatar={g.buddy!.avatar} base={equipped} size={76} />
+                <ItemThumb item={item} avatar={g.buddy!.avatar} base={equipped} size={76} level={g.stats.level} />
               </div>
               <div className="nm">{item.name}</div>
               <div className="req">{on ? "Angelegt" : open ? "Freigeschaltet" : requirementText(item, g.achievements)}</div>

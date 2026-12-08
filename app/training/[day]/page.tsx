@@ -180,7 +180,7 @@ export default function TrainingPage() {
           {buddy ? (
             <BuddyStage stage={equipped.stage} height={280}>
               <div style={{ marginBottom: 2 }}>
-                <BuddyAvatar avatar={buddy.avatar} equipped={equipped} mood="top" size={160} />
+                <BuddyAvatar avatar={buddy.avatar} equipped={equipped} mood="top" size={160} level={after.level} />
               </div>
             </BuddyStage>
           ) : null}
@@ -345,7 +345,7 @@ export default function TrainingPage() {
         <div className="cheer">
           <div className="fig">
             <BuddyStage stage={equipped.stage} height={72}>
-              <BuddyAvatar avatar={buddy.avatar} equipped={equipped} mood={doneSets > 0 ? "top" : "start"} size={54} animate={false} />
+              <BuddyAvatar avatar={buddy.avatar} equipped={equipped} mood={doneSets > 0 ? "top" : "start"} size={54} animate={false} level={levelBefore ?? 1} />
             </BuddyStage>
           </div>
           <div className="speech" style={{ marginBottom: 14 }}>{cheer}</div>

@@ -14,7 +14,7 @@ function Mini({ p }: { p: any }) {
   return (
     <div className="avatar-mini">
       <BuddyStage stage={p.equipped?.stage ?? "studio"} height={66}>
-        <BuddyAvatar avatar={p.avatar} equipped={p.equipped} mood={p.mood} size={50} animate={false} />
+        <BuddyAvatar avatar={p.avatar} equipped={p.equipped} mood={p.mood} size={50} animate={false} level={p.level} />
       </BuddyStage>
     </div>
   );

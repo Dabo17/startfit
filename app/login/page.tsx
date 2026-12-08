@@ -77,7 +77,7 @@ export default function LoginPage() {
     <main className="shell no-nav">
       <div className="hero" style={{ paddingBottom: 18, position: "relative", overflow: "hidden", paddingRight: 120 }}>
         <div style={{ position: "absolute", right: -6, bottom: -34 }} aria-hidden>
-          <BuddyAvatar avatar={{ skin: 2, hair: 1, hairColor: 2, shirt: 0 }} equipped={{ head: "stirnband", top: "tank" }} mood={mode === "login" ? "start" : "top"} size={128} />
+          <BuddyAvatar avatar={{ skin: 0, hair: 1, hairColor: 0, shirt: 0 }} equipped={{ head: "none", top: "tee" }} level={3} mood={mode === "login" ? "start" : "top"} size={128} />
         </div>
         <h1 style={{ fontSize: 28 }}>{mode === "login" ? "Willkommen zurück!" : "Konto erstellen"}</h1>
         <p className="muted" style={{ margin: 0 }}>

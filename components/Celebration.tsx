@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import type { Achievement, Equipped, Item } from "@/convex/cosmetics";
 import { levelTitle } from "@/convex/gamification";
-import BuddyAvatar, { Avatar } from "./BuddyAvatar";
+import BuddyAvatar, { Avatar, EVOLUTIONS } from "./BuddyAvatar";
 import BuddyStage from "./BuddyStage";
 import Medal from "./Medal";
 import { ACHIEVEMENT_ICONS } from "./Icon";
@@ -47,6 +47,7 @@ export default function Celebration({
   avatar,
   equipped,
   levelUp,
+  level,
   items,
   achievements,
   onClose,
@@ -55,6 +56,7 @@ export default function Celebration({
   avatar?: Avatar;
   equipped: Equipped;
   levelUp: number | null;
+  level?: number;
   items: Item[];
   achievements: Achievement[];
   onClose: () => void;
@@ -64,8 +66,11 @@ export default function Celebration({
   const preview = { ...equipped };
   for (const it of items) (preview as any)[it.slot] = it.id;
 
-  const title = levelUp ? `Level ${levelUp}!` : achievements.length ? "Erfolg geschafft!" : "Neu freigeschaltet!";
-  const sub = levelUp
+  const evolved = levelUp ? EVOLUTIONS.find((e) => e.from === levelUp && e.stage > 1) : undefined;
+  const title = evolved ? `Evolution: ${evolved.name}!` : levelUp ? `Level ${levelUp}!` : achievements.length ? "Erfolg geschafft!" : "Neu freigeschaltet!";
+  const sub = evolved
+    ? `Level ${levelUp} erreicht – dein Buddy hat sich weiterentwickelt und ist jetzt „${levelTitle(levelUp!)}“.`
+    : levelUp
     ? `Du bist jetzt „${levelTitle(levelUp)}“.`
     : achievements.length
       ? achievements.map((a) => a.title).join(", ")
@@ -78,7 +83,7 @@ export default function Celebration({
         <div className="rays" aria-hidden />
         <BuddyStage stage={preview.stage} height={260}>
           <div style={{ marginBottom: -6 }}>
-            <BuddyAvatar avatar={avatar} equipped={preview} mood="top" size={170} />
+            <BuddyAvatar avatar={avatar} equipped={preview} mood="top" size={170} level={levelUp ?? level ?? 1} />
           </div>
         </BuddyStage>
         <h1 style={{ marginTop: 18 }}>{title}</h1>

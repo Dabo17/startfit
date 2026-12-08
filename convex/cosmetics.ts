@@ -41,11 +41,11 @@ export const ITEMS: Item[] = [
   { id: "kopfhoerer", slot: "head", name: "Kopfhörer", unlock: { achievement: "nachteule" } },
   { id: "krone", slot: "head", name: "Krone", unlock: { level: 7 } },
 
-  { id: "tee", slot: "top", name: "T-Shirt", unlock: { free: true } },
-  { id: "tank", slot: "top", name: "Tanktop", unlock: { level: 3 } },
+  { id: "tee", slot: "top", name: "Standard-Panel", unlock: { free: true } },
+  { id: "tank", slot: "top", name: "Kompressions-Shirt", unlock: { level: 3 } },
   { id: "hoodie", slot: "top", name: "Hoodie", unlock: { achievement: "zehn_trainings" } },
   { id: "trikot", slot: "top", name: "Team-Trikot", unlock: { achievement: "erster_freund" } },
-  { id: "goldanzug", slot: "top", name: "Gold-Trainingsanzug", unlock: { level: 6 } },
+  { id: "goldanzug", slot: "top", name: "Gold-Panzerung", unlock: { level: 6 } },
 
   { id: "standard", slot: "shoes", name: "Sneaker", unlock: { free: true } },
   { id: "neon", slot: "shoes", name: "Neon-Sneaker", unlock: { level: 4 } },
@@ -53,7 +53,7 @@ export const ITEMS: Item[] = [
 
   { id: "none", slot: "accessory", name: "Ohne", unlock: { free: true } },
   { id: "schweissbaender", slot: "accessory", name: "Schweißbänder", unlock: { level: 3 } },
-  { id: "sonnenbrille", slot: "accessory", name: "Sonnenbrille", unlock: { achievement: "wochenziel" } },
+  { id: "sonnenbrille", slot: "accessory", name: "Shades", unlock: { achievement: "wochenziel" } },
   { id: "hantel", slot: "accessory", name: "Kurzhantel", unlock: { level: 5 } },
   { id: "medaille", slot: "accessory", name: "Medaille", unlock: { achievement: "zwanzig_trainings" } },
 

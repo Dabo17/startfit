@@ -1,144 +1,54 @@
 "use client";
 
-// Der Fitness-Buddy: eigene, menschliche Figur im Toon-Stil (Konturen, Schattierung, Glanzlichter).
-// Laune ändert Mimik und Haltung, freigeschaltete Ausrüstung wird angezogen.
+// Der Fitness-Buddy: ein schlanker Sport-Roboter mit LED-Visier.
+// Er entwickelt sich mit dem Level weiter (Proto → Athlet → Elite → Titan),
+// die Laune steuert Augen und Haltung, freigeschaltete Ausrüstung wird angelegt.
 import { useId } from "react";
 import type { Equipped } from "@/convex/cosmetics";
 
+/** Feldnamen bleiben aus Kompatibilitätsgründen: skin = Gehäuse, hair = Kopf-Modul, hairColor = Leuchtfarbe, shirt = Akzentfarbe */
 export type Avatar = { skin: number; hair: number; hairColor: number; shirt: number };
 export type BuddyMood = "start" | "top" | "gut" | "muede" | "traurig";
 
-export const SKINS = ["#F7D9C4", "#EDBB98", "#CF9468", "#93603F", "#5E3B27"];
-export const HAIR_COLORS = ["#2A1C14", "#6E4528", "#DDB066", "#C24B2E", "#5B6CFF"];
-export const SHIRTS = ["#3DF2B0", "#5C8DFF", "#FF7A5C", "#B98CFF", "#FFD23F"];
-export const HAIR_STYLES = ["Kurz", "Zopf", "Dutt", "Locken"];
+export const CHASSIS = ["#E8EBF4", "#A9B1C6", "#D8C3A2", "#4A4F68", "#2A2650"];
+export const CHASSIS_NAMES = ["Keramik", "Titan", "Sand", "Graphit", "Nacht"];
+export const MODULES = ["Visier", "Antenne", "Kamm", "Audio"];
+export const GLOWS = ["#3DF2B0", "#59D6FF", "#FF5CD6", "#FFB23F", "#B98CFF"];
+export const ACCENTS = ["#3DF2B0", "#5C8DFF", "#FF7A5C", "#B98CFF", "#FFD23F"];
+// Alte Namen (für bestehende Importe)
+export const SKINS = CHASSIS;
+export const HAIR_STYLES = MODULES;
+export const HAIR_COLORS = GLOWS;
+export const SHIRTS = ACCENTS;
 
-export const DEFAULT_AVATAR: Avatar = { skin: 1, hair: 0, hairColor: 1, shirt: 0 };
+export const DEFAULT_AVATAR: Avatar = { skin: 0, hair: 1, hairColor: 0, shirt: 0 };
+
+export const EVOLUTIONS = [
+  { stage: 1, name: "Proto", from: 1 },
+  { stage: 2, name: "Athlet", from: 3 },
+  { stage: 3, name: "Elite", from: 5 },
+  { stage: 4, name: "Titan", from: 7 },
+];
+export function evolutionFor(level: number) {
+  let e = EVOLUTIONS[0];
+  for (const x of EVOLUTIONS) if (level >= x.from) e = x;
+  return e;
+}
+export function nextEvolution(level: number) {
+  return EVOLUTIONS.find((x) => x.from > level) ?? null;
+}
 
 const NO_GEAR: Partial<Equipped> = {};
-const OUT = "#1A1540"; // Konturfarbe
-const SW = 3; // Konturstärke
+const JOINT = "#17152F";
 
 function shade(hex: string, amt: number) {
   const n = parseInt(hex.slice(1), 16);
   const c = (v: number) => Math.max(0, Math.min(255, v + amt));
   return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`;
 }
-
-/* ---------------- Haare: hintere Ebene (hinter dem Kopf) ---------------- */
-function HairBack({ style, fill, dark }: { style: number; fill: string; dark: string }) {
-  if (style === 1) {
-    // Pferdeschwanz: kommt hinten oben aus dem Kopf und schwingt rechts nach unten
-    return (
-      <g>
-        <path
-          d="M150 60 C182 58 196 84 192 116 C189 140 176 156 160 166 C170 148 174 128 168 108 C164 92 156 80 146 74 Z"
-          fill={fill}
-          stroke={OUT}
-          strokeWidth={SW}
-          strokeLinejoin="round"
-        />
-        <path d="M176 82 C186 104 184 130 170 150" stroke={dark} strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.7" />
-        <path d="M168 90 C176 108 176 126 168 140" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.25" />
-      </g>
-    );
-  }
-  if (style === 2) {
-    // Dutt oben auf dem Kopf
-    return (
-      <g>
-        <circle cx="120" cy="34" r="22" fill={fill} stroke={OUT} strokeWidth={SW} />
-        <path d="M104 30 C110 20 130 18 138 28" stroke={dark} strokeWidth="3" fill="none" strokeLinecap="round" />
-        <path d="M106 40 C114 46 128 46 136 38" stroke={dark} strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.8" />
-        <ellipse cx="112" cy="26" rx="6" ry="3.5" fill="#fff" opacity="0.3" />
-      </g>
-    );
-  }
-  if (style === 3) {
-    // Locken: volle Silhouette rund um den Kopf
-    return (
-      <g fill={fill} stroke={OUT} strokeWidth={SW}>
-        {Array.from({ length: 11 }, (_, i) => {
-          const ang = Math.PI * (0.95 + (i * 1.1) / 10);
-          return <circle key={i} cx={120 + Math.cos(ang) * 50} cy={92 + Math.sin(ang) * 50} r={17} />;
-        })}
-      </g>
-    );
-  }
-  return null;
-}
-
-/* ---------------- Haare: vordere Ebene (über dem Gesicht) ---------------- */
-function HairFront({ style, fill, dark, covered }: { style: number; fill: string; dark: string; covered: boolean }) {
-  // Unter Kappe/Mütze nur die seitlichen Haare zeigen
-  if (covered) {
-    return (
-      <g fill={fill} stroke={OUT} strokeWidth={SW} strokeLinejoin="round">
-        <path d="M72 90 C70 98 72 108 76 114 L82 100 Z" />
-        <path d="M168 90 C170 98 168 108 164 114 L158 100 Z" />
-      </g>
-    );
-  }
-  switch (style) {
-    case 1: // nach hinten gebunden (für Zopf)
-    case 2: // nach hinten gebunden (für Dutt)
-      return (
-        <g>
-          <path
-            d="M70 100 C62 52 94 38 122 38 C152 38 180 54 170 100 C166 80 154 66 136 62 C126 60 112 60 102 64 C84 70 74 82 70 100 Z"
-            fill={fill}
-            stroke={OUT}
-            strokeWidth={SW}
-            strokeLinejoin="round"
-          />
-          <path d="M100 48 C112 42 132 42 146 50" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.28" />
-          <path d="M112 62 C118 52 130 46 146 46 M96 68 C102 58 112 50 124 46" stroke={dark} strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.8" />
-        </g>
-      );
-    case 3: // Lockiger Pony
-      return (
-        <g fill={fill} stroke={OUT} strokeWidth={SW}>
-          {[
-            [82, 66, 13], [98, 54, 14], [116, 50, 14], [134, 52, 14], [150, 60, 13], [162, 74, 11], [76, 80, 11],
-          ].map(([x, y, r], i) => (
-            <circle key={i} cx={x} cy={y} r={r} />
-          ))}
-          <circle cx="112" cy="46" r="4" fill="#fff" stroke="none" opacity="0.3" />
-          <circle cx="130" cy="48" r="4" fill="#fff" stroke="none" opacity="0.25" />
-        </g>
-      );
-    default: // Kurzer, sportlicher Schnitt mit Pony
-      return (
-        <g>
-          <path
-            d="M70 98 C62 54 92 36 122 37 C154 38 180 58 170 98 C167 86 161 78 154 74 L148 82 L141 70 L130 78 L122 66 L110 76 L100 68 L92 80 C82 82 74 88 70 98 Z"
-            fill={fill}
-            stroke={OUT}
-            strokeWidth={SW}
-            strokeLinejoin="round"
-          />
-          <path d="M96 48 C110 42 134 41 150 50" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.28" />
-          <path d="M126 44 L120 60 M140 48 L134 62" stroke={dark} strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
-        </g>
-      );
-  }
-}
-
-/* ---------------- Schuhe ---------------- */
-function Shoe({ x, kind, accent, gold }: { x: number; kind: string; accent: string; gold: string }) {
-  const upper = kind === "goldschuh" ? gold : kind === "neon" ? "#D4FF3A" : "#F4F3FF";
-  const sole = kind === "goldschuh" ? "#FFF6D6" : kind === "neon" ? "#FF4FD8" : "#DAD8F0";
-  const stripe = kind === "goldschuh" ? "#B8860B" : kind === "neon" ? "#1A1540" : accent;
-  return (
-    <g>
-      <path d={`M${x} 272 C${x} 260 ${x + 6} 256 ${x + 16} 256 C${x + 28} 256 ${x + 34} 262 ${x + 34} 272 Z`} fill={upper} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-      <rect x={x - 1} y="270" width="36" height="8" rx="4" fill={sole} stroke={OUT} strokeWidth={SW} />
-      <path d={`M${x + 6} 268 C${x + 14} 262 ${x + 22} 266 ${x + 30} 260`} stroke={stripe} strokeWidth="3.5" fill="none" strokeLinecap="round" />
-      <path d={`M${x + 12} 259 h10 M${x + 13} 263 h8`} stroke={OUT} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-      <ellipse cx={x + 10} cy="262" rx="4" ry="2" fill="#fff" opacity="0.5" />
-    </g>
-  );
-}
+type P = [number, number];
+const lerp = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const ang = (a: P, b: P) => (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
 
 export default function BuddyAvatar({
   avatar = DEFAULT_AVATAR,
@@ -146,427 +56,406 @@ export default function BuddyAvatar({
   equipped = NO_GEAR,
   size = 200,
   animate = true,
-  accent = "#3DF2B0",
+  level = 1,
 }: {
   avatar?: Avatar;
   mood?: BuddyMood;
   equipped?: Partial<Equipped>;
   size?: number;
   animate?: boolean;
+  level?: number;
   accent?: string;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const skin = SKINS[avatar.skin] ?? SKINS[1];
-  const skinShade = shade(skin, -32);
-  const hair = HAIR_COLORS[avatar.hairColor] ?? HAIR_COLORS[0];
-  const hairDark = shade(hair, -35);
-  const shirt = SHIRTS[avatar.shirt] ?? SHIRTS[0];
-  const shirtDark = shade(shirt, -45);
-  const tired = mood === "muede" || mood === "traurig";
+  const g = (id: string) => `url(#${id}${uid})`;
+  const body = CHASSIS[avatar.skin] ?? CHASSIS[0];
+  const dark = avatar.skin >= 3;
+  const edge = shade(body, dark ? -30 : -70);
+  const glow = GLOWS[avatar.hairColor] ?? GLOWS[0];
+  const acc = ACCENTS[avatar.shirt] ?? ACCENTS[0];
+  const accDark = shade(acc, -70);
+  const stage = evolutionFor(level).stage;
 
   const top = equipped.top ?? "tee";
   const head = equipped.head ?? "none";
   const shoes = equipped.shoes ?? "standard";
-  const acc = equipped.accessory ?? "none";
+  const extra = equipped.accessory ?? "none";
   const covered = head === "cap" || head === "beanie";
+  const tired = mood === "muede" || mood === "traurig";
+  const dim = mood === "traurig" ? 0.55 : mood === "muede" ? 0.75 : 1;
 
-  const g = (id: string) => `url(#${id}${uid})`;
-  const gold = g("gold");
-  const longSleeves = top === "hoodie" || top === "goldanzug";
-  const torsoFill = top === "goldanzug" ? gold : top === "trikot" ? "#F4F3FF" : top === "hoodie" ? g("hood") : g("shirt");
-  const sleeveFill = top === "goldanzug" ? gold : top === "trikot" ? "#F4F3FF" : top === "hoodie" ? shade(shirt, -10) : shirt;
-
-  // Haltung
-  const armsUp = mood === "top";
-  const rightUp = armsUp || mood === "start";
-  const leftArm = armsUp ? "M90 160 Q58 148 50 82" : tired ? "M91 162 Q84 196 86 224" : "M90 160 Q74 188 78 214";
-  const rightArm = rightUp ? "M150 160 Q182 148 190 82" : tired ? "M149 162 Q156 196 154 224" : "M150 160 Q166 188 162 214";
-  const leftHand: [number, number] = armsUp ? [50, 76] : tired ? [86, 229] : [78, 219];
-  const rightHand: [number, number] = rightUp ? [190, 76] : tired ? [154, 229] : [162, 219];
-  const bodyShift = tired ? 6 : 0;
-  const headTilt = mood === "traurig" ? -7 : mood === "muede" ? 6 : 0;
+  // Haltung: Schulter → Ellbogen → Hand
+  const SL: P = [74, 136], SR: P = [166, 136];
+  let EL: P = [62, 168], HL: P = [64, 198], ER: P = [178, 168], HR: P = [176, 198];
+  if (mood === "top") { EL = [52, 112]; HL = [50, 82]; ER = [188, 112]; HR = [190, 82]; }
+  if (mood === "start") { ER = [192, 114]; HR = [200, 86]; }
+  if (tired) { EL = [68, 172]; HL = [76, 204]; ER = [172, 172]; HR = [164, 204]; }
+  const headTilt = mood === "traurig" ? -6 : mood === "muede" ? 5 : 0;
+  const drop = tired ? 4 : 0;
   const cls = animate ? (mood === "top" ? "buddy-bounce" : mood === "start" ? "buddy-wave" : tired ? "" : "buddy-breathe") : "";
-  const eyeY = mood === "traurig" ? 103 : 100;
 
-  const arm = (d: string, key: string) => (
+  const sleeve = top === "hoodie" ? shade(acc, -35) : top === "goldanzug" ? g("gold") : top === "trikot" ? "#F3F4FA" : top === "tank" ? "#1E1C3C" : null;
+  const fullSleeve = top === "hoodie" || top === "goldanzug";
+
+  const arm = (S: P, E: P, H: P, key: string) => (
     <g key={key}>
-      <path d={d} stroke={OUT} strokeWidth="23" strokeLinecap="round" fill="none" />
-      <path d={d} stroke={longSleeves ? sleeveFill : skin} strokeWidth="17" strokeLinecap="round" fill="none" />
-      {!longSleeves && top !== "tank" && (
-        <path d={d} pathLength={100} strokeDasharray="30 200" stroke={sleeveFill} strokeWidth="20" strokeLinecap="round" fill="none" />
+      <path d={`M${S[0]} ${S[1]} L${E[0]} ${E[1]} L${H[0]} ${H[1]}`} stroke={edge} strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={`M${S[0]} ${S[1]} L${E[0]} ${E[1]} L${H[0]} ${H[1]}`} stroke={body} strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={`M${S[0] - 3} ${S[1] - 2} L${E[0] - 3} ${E[1]}`} stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity={dark ? 0.18 : 0.5} />
+      {sleeve && top !== "tank" && (
+        <path d={fullSleeve ? `M${S[0]} ${S[1]} L${E[0]} ${E[1]} L${lerp(E, H, 0.7).join(" ")}` : `M${S[0]} ${S[1]} L${lerp(S, E, 0.55).join(" ")}`} stroke={sleeve} strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       )}
-      {longSleeves && (
-        <path d={d} pathLength={100} strokeDasharray="0 84 10 200" stroke={top === "goldanzug" ? "#C98A12" : shirtDark} strokeWidth="17" fill="none" />
+      {top === "trikot" && <path d={`M${lerp(S, E, 0.4).join(" ")} L${lerp(S, E, 0.55).join(" ")}`} stroke={acc} strokeWidth="19" fill="none" />}
+      {top === "hoodie" && <path d={`M${lerp(E, H, 0.58).join(" ")} L${lerp(E, H, 0.72).join(" ")}`} stroke={shade(acc, -60)} strokeWidth="19" strokeLinecap="round" fill="none" />}
+      <circle cx={E[0]} cy={E[1]} r="5" fill={JOINT} opacity={fullSleeve ? 0 : 0.9} />
+      {stage >= 3 && !fullSleeve && (
+        <path d={`M${lerp(E, H, 0.15).join(" ")} L${lerp(E, H, 0.7).join(" ")}`} stroke={glow} strokeWidth="2.5" strokeLinecap="round" opacity={0.9 * dim} filter={g("glow")} />
       )}
-      {top === "goldanzug" && <path d={d} stroke="#fff" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.85" pathLength={100} strokeDasharray="80 200" />}
-      {top === "trikot" && <path d={d} pathLength={100} strokeDasharray="0 26 5 200" stroke={shirt} strokeWidth="20" fill="none" />}
+      {extra === "schweissbaender" && (() => {
+        const [x, y] = lerp(E, H, 0.62);
+        return <rect x={x - 11} y={y - 5} width="22" height="10" rx="4" fill={acc} stroke={accDark} strokeWidth="1.5" transform={`rotate(${ang(E, H) + 90} ${x} ${y})`} />;
+      })()}
+      <circle cx={H[0]} cy={H[1]} r="9.5" fill={g("chassis")} stroke={edge} strokeWidth="1.5" />
+      <path d={`M${H[0] - 5} ${H[1] + 1} h10`} stroke={edge} strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
     </g>
   );
 
+  const leg = (hip: P, knee: P, ankle: P, key: string) => (
+    <g key={key}>
+      <path d={`M${hip[0]} ${hip[1]} L${knee[0]} ${knee[1]} L${ankle[0]} ${ankle[1]}`} stroke={edge} strokeWidth="21" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={`M${hip[0]} ${hip[1]} L${knee[0]} ${knee[1]} L${ankle[0]} ${ankle[1]}`} stroke={body} strokeWidth="18" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={`M${hip[0] - 4} ${hip[1]} L${knee[0] - 4} ${knee[1]}`} stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity={dark ? 0.16 : 0.45} />
+      {stage >= 2 ? (
+        <rect x={knee[0] - 9} y={knee[1] - 8} width="18" height="16" rx="6" fill={g("acc")} stroke={accDark} strokeWidth="1.5" />
+      ) : (
+        <circle cx={knee[0]} cy={knee[1]} r="5.5" fill={JOINT} />
+      )}
+      {stage >= 3 && <path d={`M${knee[0]} ${knee[1] + 10} L${ankle[0]} ${ankle[1] - 6}`} stroke={glow} strokeWidth="2.5" strokeLinecap="round" opacity={0.9 * dim} filter={g("glow")} />}
+    </g>
+  );
+
+  const shoe = (cx: number, key: string) => {
+    const upper = shoes === "goldschuh" ? g("gold") : shoes === "neon" ? "#D4FF3A" : "#F5F6FB";
+    const sole = shoes === "goldschuh" ? "#7A4E08" : shoes === "neon" ? "#FF4FD8" : "#2A2748";
+    const stripe = shoes === "goldschuh" ? "#FFF4C2" : shoes === "neon" ? "#1A1540" : acc;
+    return (
+      <g key={key}>
+        <path d={`M${cx - 17} 274 L${cx - 17} 266 Q${cx - 17} 256 ${cx - 6} 255 L${cx + 6} 255 Q${cx + 18} 256 ${cx + 18} 268 L${cx + 18} 274 Z`} fill={upper} stroke={shoes === "standard" ? "#BFC3D6" : "rgba(0,0,0,0.25)"} strokeWidth="1.5" />
+        <rect x={cx - 19} y="272" width="39" height="7" rx="3.5" fill={sole} />
+        {shoes === "neon" && <rect x={cx - 19} y="272" width="39" height="7" rx="3.5" fill="#FF4FD8" filter={g("glow")} opacity="0.8" />}
+        <path d={`M${cx - 12} 268 L${cx + 2} 262 L${cx + 13} 266`} stroke={stripe} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d={`M${cx - 10} 259 Q${cx - 4} 257 ${cx + 2} 258`} stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.7" />
+      </g>
+    );
+  };
+
+  // Augen
+  const eyes = (() => {
+    const s = { stroke: glow, strokeWidth: 4.5, strokeLinecap: "round" as const, fill: "none" };
+    if (extra === "sonnenbrille") return null;
+    if (mood === "top")
+      return (
+        <g {...s}>
+          <path d="M99 87 Q106 76 113 87" />
+          <path d="M127 87 Q134 76 141 87" />
+        </g>
+      );
+    if (mood === "muede")
+      return (
+        <g {...s}>
+          <path d="M100 85 H112" />
+          <path d="M128 85 H140" />
+        </g>
+      );
+    if (mood === "traurig")
+      return (
+        <g {...s}>
+          <path d="M100 88 L112 83" />
+          <path d="M128 83 L140 88" />
+        </g>
+      );
+    return (
+      <g fill={glow}>
+        <rect x="101" y="76" width="10" height="16" rx="5" />
+        <rect x="129" y="76" width="10" height="16" rx="5" />
+        {mood === "start" && <path d="M113 96 Q120 100 127 96" stroke={glow} strokeWidth="3" fill="none" strokeLinecap="round" />}
+      </g>
+    );
+  })();
+
   return (
-    <svg
-      viewBox="0 0 240 300"
-      width={size}
-      height={(size * 300) / 240}
-      role="img"
-      aria-label={`Fitness-Buddy, Stimmung: ${mood}`}
-      className={cls}
-      style={{ overflow: "visible" }}
-    >
+    <svg viewBox="0 0 240 300" width={size} height={(size * 300) / 240} role="img" aria-label={`Fitness-Buddy, Stufe ${evolutionFor(level).name}, Stimmung: ${mood}`} className={cls} style={{ overflow: "visible" }}>
       <defs>
-        <radialGradient id={`skin${uid}`} cx="38%" cy="30%" r="78%">
-          <stop offset="0%" stopColor={shade(skin, 22)} />
-          <stop offset="65%" stopColor={skin} />
-          <stop offset="100%" stopColor={skinShade} />
-        </radialGradient>
+        <linearGradient id={`chassis${uid}`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor={shade(body, dark ? 40 : 20)} />
+          <stop offset="55%" stopColor={body} />
+          <stop offset="100%" stopColor={shade(body, dark ? -18 : -45)} />
+        </linearGradient>
+        <linearGradient id={`visor${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#24204A" />
+          <stop offset="100%" stopColor="#07061A" />
+        </linearGradient>
+        <linearGradient id={`acc${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={shade(acc, 30)} />
+          <stop offset="100%" stopColor={shade(acc, -35)} />
+        </linearGradient>
+        <linearGradient id={`hood${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={shade(acc, -10)} />
+          <stop offset="100%" stopColor={shade(acc, -70)} />
+        </linearGradient>
         <linearGradient id={`gold${uid}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#FFF4B8" />
           <stop offset="40%" stopColor="#FFCB3D" />
-          <stop offset="75%" stopColor="#E39A14" />
+          <stop offset="75%" stopColor="#D88E10" />
           <stop offset="100%" stopColor="#FFD970" />
         </linearGradient>
-        <linearGradient id={`shirt${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={shade(shirt, 25)} />
-          <stop offset="100%" stopColor={shade(shirt, -25)} />
-        </linearGradient>
-        <linearGradient id={`hood${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={shade(shirt, 5)} />
-          <stop offset="100%" stopColor={shade(shirt, -40)} />
-        </linearGradient>
-        <linearGradient id={`hair${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={shade(hair, 30)} />
-          <stop offset="100%" stopColor={hair} />
-        </linearGradient>
-        <linearGradient id={`cap${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={shade(shirt, 30)} />
-          <stop offset="100%" stopColor={shade(shirt, -20)} />
-        </linearGradient>
-        <linearGradient id={`lens${uid}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#6E5BFF" />
-          <stop offset="55%" stopColor="#1A1540" />
-          <stop offset="100%" stopColor="#FF4FD8" />
-        </linearGradient>
-        <linearGradient id={`metal${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#E9E8FF" />
-          <stop offset="50%" stopColor="#8C8AB8" />
-          <stop offset="100%" stopColor="#4A4777" />
-        </linearGradient>
-        <linearGradient id={`beanie${uid}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FF9A7E" />
-          <stop offset="100%" stopColor="#E9502F" />
-        </linearGradient>
+        <radialGradient id={`aura${uid}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={glow} stopOpacity="0.45" />
+          <stop offset="100%" stopColor={glow} stopOpacity="0" />
+        </radialGradient>
+        <filter id={`glow${uid}`} filterUnits="userSpaceOnUse" x="-40" y="-40" width="320" height="380">
+          <feGaussianBlur stdDeviation="2.2" result="b" />
+          <feMerge>
+            <feMergeNode in="b" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
       </defs>
 
-      <ellipse cx="120" cy="282" rx={tired ? 64 : 58} ry="9" fill="rgba(0,0,0,0.35)" />
+      {/* Boden-Schatten */}
+      <ellipse cx="120" cy="281" rx="56" ry="7" fill="#000" opacity="0.28" />
 
-      <g transform={`translate(0 ${bodyShift})`}>
-        {/* Haare hinten */}
-        <g transform={`rotate(${headTilt} 120 100)`}>
-          {!covered && <HairBack style={avatar.hair} fill={g("hair")} dark={hairDark} />}
+      {/* Titan: Aura */}
+      {stage >= 4 && (
+        <g opacity={dim}>
+          <ellipse cx="120" cy="150" rx="118" ry="140" fill={g("aura")} />
+          {[[30, 60], [212, 96], [24, 200], [216, 220], [196, 30]].map(([x, y], i) => (
+            <circle key={i} cx={x} cy={y} r={i % 2 ? 2.5 : 3.5} fill={glow} filter={g("glow")} />
+          ))}
         </g>
+      )}
 
-        {/* Beine */}
-        {[97, 125].map((x) => (
-          <rect key={x} x={x} y="228" width="18" height="38" rx="8" fill={top === "goldanzug" ? gold : skin} stroke={OUT} strokeWidth={SW} />
-        ))}
-        {top === "goldanzug" && <path d="M106 232 V262 M134 232 V262" stroke="#fff" strokeWidth="3" opacity="0.85" />}
-        <Shoe x={86} kind={shoes} accent={shirt} gold={gold} />
-        <Shoe x={120} kind={shoes} accent={shirt} gold={gold} />
-
-        {/* Shorts */}
-        {top !== "goldanzug" && (
+      <g transform={`translate(0 ${drop})`}>
+        {/* Elite: Rücken-Booster */}
+        {stage >= 3 && (
           <g>
-            <path d="M86 204 H154 L156 238 H124 L120 226 L116 238 H84 Z" fill="#2B2668" stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-            <path d="M88 210 H152" stroke="#3E3890" strokeWidth="4" />
-            <path d="M90 216 L88 236 M150 216 L152 236" stroke={shirt} strokeWidth="3" opacity="0.9" />
+            <path d="M84 132 L56 96 Q52 92 54 100 L68 150 Z" fill={g("chassis")} stroke={edge} strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M156 132 L184 96 Q188 92 186 100 L172 150 Z" fill={g("chassis")} stroke={edge} strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M60 104 L70 140 M180 104 L170 140" stroke={glow} strokeWidth="3" strokeLinecap="round" filter={g("glow")} opacity={dim} />
           </g>
         )}
 
-        {/* Arme */}
-        {arm(leftArm, "l")}
-        {arm(rightArm, "r")}
+        {/* Beine & Schuhe */}
+        {leg([106, 214], [101, 238], [103, 258], "ll")}
+        {leg([134, 214], [139, 238], [137, 258], "lr")}
+        {shoe(103, "sl")}
+        {shoe(137, "sr")}
 
-        {/* Oberkörper */}
-        {top === "tank" ? (
-          <path d="M90 154 L101 144 L108 158 Q120 166 132 158 L139 144 L150 154 L154 212 H86 Z" fill={g("shirt")} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-        ) : (
-          <path d="M82 162 Q82 146 98 143 H142 Q158 146 158 162 L155 212 H85 Z" fill={torsoFill} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-        )}
+        {/* Becken */}
+        <rect x="90" y="196" width="60" height="22" rx="10" fill={top === "tank" ? "#1E1C3C" : JOINT} />
+        <rect x="96" y="200" width="48" height="4" rx="2" fill="#fff" opacity="0.08" />
 
-        {/* Outfit-Details */}
+        {/* Hoodie: Kapuze hinter dem Hals */}
+        {top === "hoodie" && <path d="M86 128 Q84 104 120 104 Q156 104 154 128 Z" fill={shade(acc, -55)} />}
+
+        {/* Arme hinter dem Körper zuerst zeichnen, wenn sie hängen */}
+        {mood !== "top" && arm(SL, EL, HL, "al")}
+        {mood !== "top" && mood !== "start" && arm(SR, ER, HR, "ar")}
+
+        {/* Rumpf */}
+        <path
+          d="M70 140 Q70 124 88 124 H152 Q170 124 170 140 L159 190 Q157 201 146 201 H94 Q83 201 81 190 Z"
+          fill={top === "goldanzug" ? g("gold") : top === "hoodie" ? g("hood") : top === "trikot" ? "#F3F4FA" : top === "tank" ? "#1E1C3C" : g("chassis")}
+          stroke={top === "tee" ? edge : "rgba(0,0,0,0.25)"}
+          strokeWidth="1.5"
+        />
         {top === "tee" && (
           <g>
-            <path d="M104 144 Q120 158 136 144" fill={skin} stroke={OUT} strokeWidth="2.5" />
-            <path d="M104 144 Q120 158 136 144" fill="none" stroke={shirtDark} strokeWidth="4" />
-            <path d="M110 184 l7 7 l14 -16" stroke="#fff" strokeWidth="5.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M90 170 Q92 196 92 208" stroke="#fff" strokeWidth="3" opacity="0.18" strokeLinecap="round" />
+            <path d="M92 134 H148 L143 168 Q141 175 134 175 H106 Q99 175 97 168 Z" fill={g("acc")} opacity="0.95" />
+            <path d="M96 136 H144" stroke="#fff" strokeWidth="2" opacity="0.4" strokeLinecap="round" />
+            <path d="M104 186 H136" stroke={edge} strokeWidth="2" strokeLinecap="round" opacity="0.6" />
           </g>
         )}
         {top === "tank" && (
           <g>
-            <path d="M108 158 Q120 166 132 158" fill="none" stroke={shirtDark} strokeWidth="3.5" />
-            <path d="M98 190 H142" stroke="#fff" strokeWidth="4" opacity="0.5" strokeLinecap="round" />
-            <path d="M104 198 H136" stroke="#fff" strokeWidth="4" opacity="0.3" strokeLinecap="round" />
-          </g>
-        )}
-        {top === "hoodie" && (
-          <g>
-            {/* Kapuze um den Hals */}
-            <path d="M94 152 Q120 172 146 152 Q152 140 140 136 Q120 150 100 136 Q88 140 94 152 Z" fill={shade(shirt, -25)} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-            <path d="M101 142 Q120 156 139 142" stroke={shade(shirt, -55)} strokeWidth="3" fill="none" />
-            {/* Kordeln */}
-            <path d="M112 156 Q110 168 112 176 M128 156 Q130 168 128 176" stroke="#fff" strokeWidth="2.8" fill="none" strokeLinecap="round" />
-            <circle cx="112" cy="178" r="2.6" fill="#fff" />
-            <circle cx="128" cy="178" r="2.6" fill="#fff" />
-            {/* Bauchtasche */}
-            <path d="M100 188 H140 L146 206 H94 Z" fill={shade(shirt, -30)} stroke={OUT} strokeWidth="2.5" strokeLinejoin="round" />
-            <path d="M86 208 H154" stroke={shirtDark} strokeWidth="5" />
+            <path d="M78 136 L88 196 M162 136 L152 196" stroke={acc} strokeWidth="4" strokeLinecap="round" />
+            <path d="M74 132 Q120 120 166 132" stroke={body} strokeWidth="10" strokeLinecap="round" fill="none" />
           </g>
         )}
         {top === "trikot" && (
           <g>
-            <path d="M84 166 L88 210 M156 166 L152 210" stroke={shirt} strokeWidth="8" />
-            <path d="M104 143 L120 162 L136 143" fill={skin} stroke={shirt} strokeWidth="5" strokeLinejoin="round" />
-            <text x="121" y="201" textAnchor="middle" fontSize="36" fontWeight="900" fill={shirt} stroke={OUT} strokeWidth="2" paintOrder="stroke" fontFamily="var(--font-display), Arial Black, sans-serif">7</text>
+            <path d="M72 136 Q120 126 168 136 L167 146 Q120 136 73 146 Z" fill={acc} />
+            <text x="120" y="184" textAnchor="middle" fontFamily="var(--font-display), sans-serif" fontWeight="800" fontSize="30" fill={acc} style={{ fontStretch: "125%" }}>
+              1
+            </text>
+          </g>
+        )}
+        {top === "hoodie" && (
+          <g>
+            <path d="M96 168 H144 L148 192 H92 Z" fill={shade(acc, -55)} opacity="0.6" />
+            <path d="M110 128 L108 150 M130 128 L132 150" stroke="#F3F4FA" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="108" cy="152" r="2.5" fill="#F3F4FA" />
+            <circle cx="132" cy="152" r="2.5" fill="#F3F4FA" />
           </g>
         )}
         {top === "goldanzug" && (
-          <g>
-            <path d="M104 143 L120 156 L136 143" fill="#FFF4B8" stroke={OUT} strokeWidth="2.5" strokeLinejoin="round" />
-            <path d="M120 156 V211" stroke={OUT} strokeWidth="2" />
-            <path d="M120 156 V211" stroke="#FFF4B8" strokeWidth="1" strokeDasharray="2 3" />
-            <rect x="116" y="164" width="8" height="10" rx="2" fill="#FFF4B8" stroke={OUT} strokeWidth="1.5" />
-            <path d="M90 156 Q86 184 88 206" stroke="#fff" strokeWidth="3" fill="none" opacity="0.6" />
+          <g stroke="#9A6408" strokeWidth="1.5" fill="none" opacity="0.7">
+            <path d="M120 128 V198" />
+            <path d="M84 150 Q120 158 156 150" />
+            <path d="M86 174 Q120 182 154 174" />
+            <path d="M96 132 Q108 130 116 134" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+          </g>
+        )}
+
+        {/* Energie-Kern */}
+        {top !== "hoodie" && top !== "trikot" && (
+          <g opacity={dim}>
+            <circle cx="120" cy="152" r={stage >= 4 ? 13 : stage >= 2 ? 11 : 9} fill={JOINT} />
+            <circle cx="120" cy="152" r={stage >= 4 ? 8 : stage >= 2 ? 7 : 5.5} fill={glow} filter={g("glow")} />
+            {stage >= 2 && <circle cx="120" cy="152" r={stage >= 4 ? 17 : 15} stroke={glow} strokeWidth="1.5" fill="none" opacity="0.6" strokeDasharray="4 4" />}
           </g>
         )}
 
         {/* Medaille */}
-        {acc === "medaille" && (
+        {extra === "medaille" && (
           <g>
-            <path d="M102 145 L116 182 M138 145 L124 182" stroke="#E0453A" strokeWidth="8" strokeLinecap="round" />
-            <path d="M102 145 L116 182 M138 145 L124 182" stroke="#fff" strokeWidth="2" opacity="0.6" />
-            <circle cx="120" cy="190" r="14" fill={gold} stroke={OUT} strokeWidth={SW} />
-            <circle cx="120" cy="190" r="9.5" fill="none" stroke="#B8860B" strokeWidth="1.8" />
-            <path d="M120 183 l2.4 4.8 5.3 .8 -3.8 3.7 .9 5.2 -4.8 -2.5 -4.8 2.5 .9 -5.2 -3.8 -3.7 5.3 -.8 Z" fill="#FFF4B8" stroke="#B8860B" strokeWidth="1" />
-            <ellipse cx="114" cy="184" rx="3" ry="1.8" fill="#fff" opacity="0.7" />
+            <path d="M104 126 L120 162 L136 126" stroke="#5C8DFF" strokeWidth="7" fill="none" strokeLinejoin="round" />
+            <path d="M104 126 L120 162 L136 126" stroke="#E0453A" strokeWidth="2.5" fill="none" strokeLinejoin="round" />
+            <circle cx="120" cy="170" r="12" fill={g("gold")} stroke="#9A6408" strokeWidth="1.5" />
+            <path d="M120 163 l2 4.5 5 .5 -3.8 3.3 1.2 4.8 -4.4 -2.6 -4.4 2.6 1.2 -4.8 -3.8 -3.3 5 -.5 Z" fill="#FFF4C2" />
           </g>
         )}
 
-        {/* Hände + Schweißbänder */}
-        {[leftHand, rightHand].map(([x, y], i) => {
-          const up = i === 0 ? armsUp : rightUp;
-          return (
-            <g key={i}>
-              {acc === "schweissbaender" && (
-                <g>
-                  <rect x={x - 11} y={up ? y + 6 : y - 18} width="22" height="11" rx="4" fill={accent} stroke={OUT} strokeWidth="2.5" />
-                  <path d={`M${x - 9} ${up ? y + 11.5 : y - 12.5} h18`} stroke="#fff" strokeWidth="2.5" />
-                </g>
-              )}
-              <circle cx={x} cy={y} r="10.5" fill={skin} stroke={OUT} strokeWidth={SW} />
-              <ellipse cx={x - 3} cy={y - 3} rx="3.5" ry="2.5" fill="#fff" opacity="0.25" />
-            </g>
-          );
-        })}
+        {/* Athlet: Schulterpanzer */}
+        {stage >= 2 && (
+          <g>
+            <path d="M58 142 Q56 120 80 120 Q92 120 94 130 L88 142 Q74 136 58 142 Z" fill={g("acc")} stroke={accDark} strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M182 142 Q184 120 160 120 Q148 120 146 130 L152 142 Q166 136 182 142 Z" fill={g("acc")} stroke={accDark} strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M64 130 Q72 124 82 124" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.5" />
+          </g>
+        )}
 
-        {/* Kurzhantel */}
-        {acc === "hantel" && (
-          <g transform={`translate(${rightHand[0]} ${rightHand[1]}) rotate(${rightUp ? 80 : 90})`}>
-            <rect x="-26" y="-4" width="52" height="8" rx="4" fill={g("metal")} stroke={OUT} strokeWidth="2.5" />
-            {[-38, 22].map((px) => (
-              <g key={px}>
-                <rect x={px} y="-18" width="16" height="36" rx="5" fill="#2E2A66" stroke={OUT} strokeWidth="2.5" />
-                <rect x={px + 3} y="-14" width="4" height="26" rx="2" fill="#fff" opacity="0.3" />
-                <rect x={px + 16 * (px < 0 ? 1 : -0.4)} y="-11" width="6" height="22" rx="2" fill="#4B45A0" stroke={OUT} strokeWidth="2" />
+        {/* Arme vor dem Körper */}
+        {mood === "top" && arm(SL, EL, HL, "al")}
+        {(mood === "top" || mood === "start") && arm(SR, ER, HR, "ar")}
+
+        {/* Hantel in der rechten Hand */}
+        {extra === "hantel" && (
+          <g transform={`translate(${HR[0]} ${HR[1]})`}>
+            <rect x="-3" y="-22" width="6" height="44" rx="3" fill="#8D91A8" />
+            {[-22, 14].map((y) => (
+              <g key={y}>
+                <rect x="-12" y={y} width="24" height="8" rx="3" fill="#2A2748" stroke="#0E0C22" strokeWidth="1.2" />
+                <rect x="-9" y={y + 1.5} width="18" height="2" rx="1" fill="#fff" opacity="0.25" />
               </g>
             ))}
-            <circle cx="0" cy="0" r="10.5" fill={skin} stroke={OUT} strokeWidth={SW} />
+            <circle r="9.5" fill={g("chassis")} stroke={edge} strokeWidth="1.5" />
           </g>
         )}
 
+        {/* Hals */}
+        <rect x="111" y="110" width="18" height="18" rx="6" fill={JOINT} />
+
         {/* Kopf */}
-        <g transform={`rotate(${headTilt} 120 100)`}>
-          <rect x="110" y="130" width="20" height="20" rx="8" fill={skinShade} stroke={OUT} strokeWidth={SW} />
-          <circle cx="70" cy="102" r="10" fill={skin} stroke={OUT} strokeWidth={SW} />
-          <circle cx="170" cy="102" r="10" fill={skin} stroke={OUT} strokeWidth={SW} />
-          <circle cx="120" cy="95" r="50" fill={g("skin")} stroke={OUT} strokeWidth={SW} />
-
-          <HairFront style={avatar.hair} fill={g("hair")} dark={hairDark} covered={covered} />
-
-          {/* Augenbrauen */}
-          {mood === "traurig" ? (
-            <>
-              <path d="M94 86 L109 81" stroke={hairDark} strokeWidth="4.5" strokeLinecap="round" />
-              <path d="M146 86 L131 81" stroke={hairDark} strokeWidth="4.5" strokeLinecap="round" />
-            </>
-          ) : (
-            <>
-              <path d="M93 85 Q102 79 110 84" stroke={hairDark} strokeWidth="4.5" fill="none" strokeLinecap="round" />
-              <path d="M130 84 Q138 79 147 85" stroke={hairDark} strokeWidth="4.5" fill="none" strokeLinecap="round" />
-            </>
-          )}
-
-          {/* Augen */}
-          {mood === "muede" ? (
-            <>
-              <path d="M95 101 Q102 106 109 101" stroke={OUT} strokeWidth="4" fill="none" strokeLinecap="round" />
-              <path d="M131 101 Q138 106 145 101" stroke={OUT} strokeWidth="4" fill="none" strokeLinecap="round" />
-            </>
-          ) : mood === "top" ? (
-            <>
-              <path d="M94 103 Q102 92 110 103" stroke={OUT} strokeWidth="4.5" fill="none" strokeLinecap="round" />
-              <path d="M130 103 Q138 92 146 103" stroke={OUT} strokeWidth="4.5" fill="none" strokeLinecap="round" />
-            </>
-          ) : (
-            <>
-              <ellipse cx="102" cy={eyeY} rx="7.5" ry="9" fill={OUT} />
-              <ellipse cx="138" cy={eyeY} rx="7.5" ry="9" fill={OUT} />
-              <circle cx="104.8" cy={eyeY - 3.4} r="3" fill="#fff" />
-              <circle cx="140.8" cy={eyeY - 3.4} r="3" fill="#fff" />
-              <circle cx="99.5" cy={eyeY + 3.5} r="1.4" fill="#fff" opacity="0.7" />
-              <circle cx="135.5" cy={eyeY + 3.5} r="1.4" fill="#fff" opacity="0.7" />
-            </>
-          )}
-
-          {/* Nase */}
-          <path d="M117 109 Q120 112 123 109" stroke={skinShade} strokeWidth="3" fill="none" strokeLinecap="round" />
-
-          {/* Wangen */}
-          {(mood === "top" || mood === "start" || mood === "gut") && (
-            <>
-              <ellipse cx="89" cy="115" rx="8.5" ry="5" fill="#FF7A8A" opacity="0.4" />
-              <ellipse cx="151" cy="115" rx="8.5" ry="5" fill="#FF7A8A" opacity="0.4" />
-            </>
-          )}
-
-          {/* Mund */}
-          {mood === "top" ? (
+        <g transform={`rotate(${headTilt} 120 112)`}>
+          {stage >= 4 && head !== "krone" && <ellipse cx="120" cy="32" rx="30" ry="7" stroke={glow} strokeWidth="2.5" fill="none" filter={g("glow")} opacity={0.9 * dim} />}
+          {!covered && avatar.hair === 1 && head !== "kopfhoerer" && (
             <g>
-              <path d="M103 115 Q120 138 137 115 Z" fill="#5A1726" stroke={OUT} strokeWidth="2.5" strokeLinejoin="round" />
-              <path d="M107 116 H133 L131 120 H109 Z" fill="#fff" />
-              <path d="M111 128 Q120 134 129 128 Q120 123 111 128 Z" fill="#FF7A8A" />
+              <path d="M146 46 L156 20" stroke={edge} strokeWidth="3" strokeLinecap="round" />
+              <circle cx="157" cy="18" r="5" fill={glow} filter={g("glow")} opacity={dim} />
             </g>
-          ) : mood === "traurig" ? (
-            <path d="M107 126 Q120 116 133 126" stroke={OUT} strokeWidth="4" fill="none" strokeLinecap="round" />
-          ) : mood === "muede" ? (
-            <ellipse cx="120" cy="122" rx="6" ry="7" fill="#5A1726" stroke={OUT} strokeWidth="2.5" />
-          ) : (
-            <path d="M106 117 Q120 130 134 117" stroke={OUT} strokeWidth="4" fill="none" strokeLinecap="round" />
           )}
-          {mood === "traurig" && <path d="M147 108 q-5 10 0 12 q5 -2 0 -12 Z" fill="#7FD8FF" stroke={OUT} strokeWidth="1.5" />}
-
-          {/* Sonnenbrille */}
-          {acc === "sonnenbrille" && (
+          {!covered && avatar.hair === 2 && head !== "kopfhoerer" && (
+            <path d="M106 44 Q112 20 134 22 Q126 30 134 44 Z" fill={g("acc")} stroke={accDark} strokeWidth="1.5" strokeLinejoin="round" />
+          )}
+          {avatar.hair === 3 && head !== "kopfhoerer" && (
             <g>
-              <path d="M74 96 L86 96 M154 96 L166 96" stroke={OUT} strokeWidth="3.5" strokeLinecap="round" />
-              <path d="M86 92 H114 Q116 92 115 96 L112 108 Q111 112 106 112 H93 Q88 112 87 108 L85 96 Q85 92 86 92 Z" fill={g("lens")} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-              <path d="M126 92 H154 Q155 92 155 96 L153 108 Q152 112 147 112 H134 Q129 112 128 108 L125 96 Q124 92 126 92 Z" fill={g("lens")} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-              <path d="M114 96 Q120 92 126 96" stroke={OUT} strokeWidth="3.5" fill="none" strokeLinecap="round" />
-              <path d="M91 99 L99 95 M131 99 L139 95" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.75" />
-              <path d="M95 106 L103 102 M135 106 L143 102" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" opacity="0.4" />
+              {[70, 170].map((x) => (
+                <g key={x}>
+                  <circle cx={x} cy="80" r="11" fill={g("acc")} stroke={accDark} strokeWidth="1.5" />
+                  <circle cx={x} cy="80" r="5" fill={glow} filter={g("glow")} opacity={dim} />
+                </g>
+              ))}
+            </g>
+          )}
+          <rect x="78" y="40" width="84" height="74" rx="32" fill={g("chassis")} stroke={edge} strokeWidth="1.5" />
+          <path d="M92 50 Q104 43 118 43" stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity={dark ? 0.25 : 0.7} />
+          {/* Visier */}
+          <rect x="86" y="62" width="68" height="40" rx="18" fill={g("visor")} />
+          <rect x="86" y="62" width="68" height="40" rx="18" fill="none" stroke={glow} strokeWidth="1.2" opacity={0.35 * dim} />
+          <g filter={g("glow")} opacity={dim}>
+            {eyes}
+          </g>
+          <path d="M94 68 Q102 65 112 65" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.22" />
+
+          {extra === "sonnenbrille" && (
+            <g>
+              <rect x="84" y="70" width="72" height="22" rx="11" fill="#0B0A1C" stroke="#000" strokeWidth="1" />
+              <path d="M90 78 Q120 72 150 78" stroke={glow} strokeWidth="2" fill="none" opacity="0.7" />
+              <path d="M94 76 L104 74 M98 86 L118 82" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.35" />
             </g>
           )}
 
-          {/* ------- Kopf-Ausrüstung ------- */}
           {head === "stirnband" && (
             <g>
-              {/* Knoten-Enden seitlich */}
-              <path d="M166 80 C180 80 188 90 190 102 C182 96 176 94 168 94 Z" fill={accent} stroke={OUT} strokeWidth="2.5" strokeLinejoin="round" />
-              <path d="M166 84 C176 90 180 100 178 112 C172 104 168 100 164 96 Z" fill={shade(accent.startsWith("#") ? accent : "#3DF2B0", -30)} stroke={OUT} strokeWidth="2.5" strokeLinejoin="round" />
-              <path d="M70 80 Q120 58 170 80 L171 95 Q120 74 69 95 Z" fill={accent} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-              <path d="M71 87 Q120 66 169 87" stroke="#fff" strokeWidth="3" fill="none" opacity="0.85" />
-              <path d="M84 80 Q110 68 132 68" stroke="#fff" strokeWidth="2" fill="none" opacity="0.35" strokeLinecap="round" />
+              <path d="M79 50 Q120 40 161 50 L161 60 Q120 51 79 60 Z" fill={g("acc")} />
+              <path d="M82 53 Q120 45 158 53" stroke="#fff" strokeWidth="1.5" fill="none" opacity="0.5" />
+              <path d="M160 52 Q176 48 182 58 M160 57 Q172 62 176 72" stroke={acc} strokeWidth="5" fill="none" strokeLinecap="round" />
             </g>
           )}
           {head === "cap" && (
             <g>
-              {/* Krone der Kappe */}
-              <path d="M70 86 C66 36 174 36 170 86 Z" fill={g("cap")} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-              <path d="M120 40 C108 52 102 68 100 86 M120 40 C132 52 138 68 140 86" stroke={OUT} strokeWidth="1.8" fill="none" opacity="0.45" />
-              <path d="M86 66 C92 56 102 50 112 48" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.35" />
-              {/* Logo-Patch */}
-              <path d="M108 60 H132 L130 76 H110 Z" fill="#fff" stroke={OUT} strokeWidth="2" strokeLinejoin="round" />
-              <path d="M113 70 l4 3 l8 -9" stroke={shirt} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              {/* Knopf */}
-              <circle cx="120" cy="39" r="5" fill={shirtDark} stroke={OUT} strokeWidth="2" />
-              {/* Schirm nach vorne, mit Schatten auf der Stirn */}
-              <path d="M76 96 Q120 86 164 96 L164 102 Q120 92 76 102 Z" fill="#000" opacity="0.18" />
-              <path d="M58 86 Q120 68 182 86 Q190 94 178 99 Q120 84 62 99 Q50 94 58 86 Z" fill={shirtDark} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-              <path d="M64 88 Q120 73 176 88" stroke="#fff" strokeWidth="2" fill="none" opacity="0.3" />
+              <path d="M77 66 C74 22 166 22 163 66 Z" fill={g("acc")} stroke={accDark} strokeWidth="1.5" />
+              <path d="M120 27 C110 38 106 52 106 66 M120 27 C130 38 134 52 134 66" stroke={accDark} strokeWidth="1.2" fill="none" opacity="0.6" />
+              <path d="M90 50 Q98 38 112 33" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.4" />
+              <circle cx="120" cy="27" r="3.5" fill={accDark} />
+              <path d="M68 64 Q120 50 172 64 Q176 71 166 72 Q120 62 74 72 Q64 71 68 64 Z" fill={shade(acc, -40)} />
+              <path d="M112 48 l5 4 l9 -9" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
             </g>
           )}
           {head === "beanie" && (
             <g>
-              <path d="M66 92 C60 28 180 28 174 92 Z" fill={g("beanie")} stroke={OUT} strokeWidth={SW} strokeLinejoin="round" />
-              {[84, 98, 112, 128, 142, 156].map((x) => (
-                <path key={x} d={`M${x} ${x < 100 || x > 140 ? 58 : 48} Q${x + 1.5} 68 ${x} 80`} stroke="#C93E22" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+              <path d="M76 66 C70 16 170 16 164 66 Z" fill="#2E2A5A" />
+              {[90, 100, 110, 120, 130, 140, 150].map((x) => (
+                <path key={x} d={`M${x} ${x === 90 || x === 150 ? 36 : 28} V58`} stroke="#3D3872" strokeWidth="4" strokeLinecap="round" />
               ))}
-              <path d="M82 66 C90 52 102 46 114 44" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.3" />
-              {/* Umschlag */}
-              <rect x="62" y="78" width="116" height="22" rx="11" fill="#E9502F" stroke={OUT} strokeWidth={SW} />
-              {Array.from({ length: 13 }, (_, i) => (
-                <path key={i} d={`M${72 + i * 8} 82 V96`} stroke="#B9341A" strokeWidth="2.2" strokeLinecap="round" />
-              ))}
-              {/* Bommel */}
-              <g stroke={OUT} strokeWidth="2.5">
-                <circle cx="120" cy="26" r="14" fill="#FFF3EC" />
-              </g>
-              <circle cx="114" cy="22" r="4" fill="#fff" />
-              <path d="M110 30 Q120 36 130 30" stroke="#E8D6CC" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              <rect x="72" y="52" width="96" height="16" rx="8" fill="#3D3872" />
+              <rect x="112" y="55" width="16" height="10" rx="2" fill={acc} />
             </g>
           )}
           {head === "kopfhoerer" && (
             <g>
-              <path d="M64 104 C56 28 184 28 176 104" stroke={OUT} strokeWidth="14" fill="none" strokeLinecap="round" />
-              <path d="M64 104 C56 28 184 28 176 104" stroke="#3A3580" strokeWidth="8" fill="none" strokeLinecap="round" />
-              <path d="M98 42 C112 37 128 37 142 42" stroke={accent} strokeWidth="8" fill="none" strokeLinecap="round" />
-              <path d="M100 41 C112 37 126 37 138 40" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.5" />
-              {[
-                [48, 1],
-                [164, -1],
-              ].map(([x, dir]) => (
+              <path d="M72 84 C66 18 174 18 168 84" stroke={JOINT} strokeWidth="9" fill="none" strokeLinecap="round" />
+              <path d="M100 32 Q120 26 140 32" stroke={acc} strokeWidth="5" fill="none" strokeLinecap="round" />
+              {[58, 160].map((x) => (
                 <g key={x}>
-                  <rect x={x} y="80" width="28" height="42" rx="13" fill="#2E2A66" stroke={OUT} strokeWidth={SW} />
-                  <rect x={dir === 1 ? x + 16 : x + 2} y="84" width="10" height="34" rx="5" fill="#4B45A0" />
-                  <rect x={dir === 1 ? x + 4 : x + 16} y="90" width="8" height="22" rx="4" fill={accent} stroke={OUT} strokeWidth="2" />
-                  <ellipse cx={x + 9} cy="88" rx="3" ry="2" fill="#fff" opacity="0.4" />
+                  <rect x={x} y="62" width="22" height="40" rx="10" fill={JOINT} />
+                  <rect x={x + 4} y="68" width="14" height="28" rx="7" fill={g("acc")} />
+                  <circle cx={x + 11} cy="82" r="3" fill={glow} filter={g("glow")} />
                 </g>
               ))}
             </g>
           )}
           {head === "krone" && (
-            <g transform="rotate(-6 120 40)">
-              <path
-                d="M84 62 L88 30 Q89 26 92 29 L104 42 L116 20 Q120 14 124 20 L136 42 L148 29 Q151 26 152 30 L156 62 Z"
-                fill={gold}
-                stroke={OUT}
-                strokeWidth={SW}
-                strokeLinejoin="round"
-              />
-              <rect x="82" y="56" width="76" height="12" rx="5" fill={gold} stroke={OUT} strokeWidth={SW} />
-              <circle cx="120" cy="62" r="4.5" fill="#E0453A" stroke={OUT} strokeWidth="1.8" />
-              <circle cx="100" cy="62" r="3.5" fill="#5C8DFF" stroke={OUT} strokeWidth="1.5" />
-              <circle cx="140" cy="62" r="3.5" fill="#3DF2B0" stroke={OUT} strokeWidth="1.5" />
-              <circle cx="120" cy="24" r="4" fill="#FF4FD8" stroke={OUT} strokeWidth="1.5" />
-              <circle cx="90" cy="31" r="3" fill="#fff" stroke={OUT} strokeWidth="1.5" />
-              <circle cx="150" cy="31" r="3" fill="#fff" stroke={OUT} strokeWidth="1.5" />
-              <path d="M96 52 L108 40 M128 36 L140 50" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.6" />
+            <g transform="translate(0 -4)" filter={g("glow")}>
+              <path d="M94 34 L96 12 L108 24 L120 6 L132 24 L144 12 L146 34 Z" fill={g("gold")} stroke="#9A6408" strokeWidth="1.2" strokeLinejoin="round" />
+              <rect x="92" y="31" width="56" height="7" rx="3" fill={g("gold")} stroke="#9A6408" strokeWidth="1.2" />
+              <circle cx="120" cy="34.5" r="2.5" fill={glow} />
             </g>
           )}
         </g>
       </g>
 
       {mood === "muede" && (
-        <g fill="#B8B4E3" stroke={OUT} strokeWidth="1.5" paintOrder="stroke" fontWeight="800" fontFamily="var(--font-display), sans-serif">
-          <text x="182" y="50" fontSize="18">z</text>
-          <text x="196" y="32" fontSize="24">Z</text>
+        <g fill={glow} fontWeight="800" fontFamily="var(--font-display), sans-serif" opacity="0.8">
+          <text x="180" y="50" fontSize="16">z</text>
+          <text x="194" y="32" fontSize="22">z</text>
         </g>
       )}
       {mood === "top" && (
-        <g fill="#FFD23F" stroke={OUT} strokeWidth="1.5" strokeLinejoin="round">
-          <path d="M22 130 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 Z" />
-          <path d="M212 140 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" />
-          <path d="M222 40 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" />
+        <g fill={glow} filter={g("glow")}>
+          <path d="M24 132 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" />
+          <path d="M214 146 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" />
         </g>
       )}
     </svg>

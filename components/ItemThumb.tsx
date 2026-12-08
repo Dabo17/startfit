@@ -6,7 +6,7 @@ import BuddyAvatar, { Avatar } from "./BuddyAvatar";
 import BuddyStage from "./BuddyStage";
 
 /** Kleine Vorschau eines Items: Buddy trägt es, Bühnen und Farben werden direkt gezeigt. */
-export default function ItemThumb({ item, avatar, base, size = 76 }: { item: Item; avatar?: Avatar; base: Equipped; size?: number }) {
+export default function ItemThumb({ item, avatar, base, size = 76, level = 1 }: { item: Item; avatar?: Avatar; base: Equipped; size?: number; level?: number }) {
   if (item.slot === "theme") {
     const t = THEMES[item.id];
     return (
@@ -28,7 +28,7 @@ export default function ItemThumb({ item, avatar, base, size = 76 }: { item: Ite
       <div style={{ width: size, height: size }}>
         <BuddyStage stage={item.id} height={size}>
           <div style={{ marginBottom: -2 }}>
-            <BuddyAvatar avatar={avatar} equipped={{ ...base, stage: item.id }} mood="gut" size={size * 0.46} animate={false} />
+            <BuddyAvatar avatar={avatar} equipped={{ ...base, stage: item.id }} mood="gut" size={size * 0.46} animate={false} level={level} />
           </div>
         </BuddyStage>
       </div>
@@ -37,15 +37,15 @@ export default function ItemThumb({ item, avatar, base, size = 76 }: { item: Ite
   // Auf die Körperstelle zoomen, an der das Item sitzt (Koordinaten relativ zur Figur)
   const eq = { ...base, [item.slot]: item.id };
   const focus: Record<string, [number, number]> = {
-    head: [0.5, 0.25],
-    shoes: [0.5, 0.88],
-    top: [0.5, 0.55],
-    sonnenbrille: [0.5, 0.34],
-    medaille: [0.5, 0.58],
-    hantel: [0.62, 0.66],
-    schweissbaender: [0.5, 0.62],
+    head: [0.5, 0.2],
+    shoes: [0.5, 0.9],
+    top: [0.5, 0.53],
+    sonnenbrille: [0.5, 0.27],
+    medaille: [0.5, 0.55],
+    hantel: [0.72, 0.66],
+    schweissbaender: [0.5, 0.6],
   };
-  const zoom: Record<string, number> = { head: 1.75, shoes: 2.1, top: 1.05, sonnenbrille: 1.9, medaille: 1.6, hantel: 1.2, schweissbaender: 1.05 };
+  const zoom: Record<string, number> = { head: 1.6, shoes: 2, top: 1.05, sonnenbrille: 1.9, medaille: 1.6, hantel: 1.3, schweissbaender: 1.05 };
   const key = item.slot === "accessory" ? item.id : item.slot;
   const [fx, fy] = focus[key] ?? [0.5, 0.5];
   const k = zoom[key] ?? 1.2;
@@ -64,7 +64,7 @@ export default function ItemThumb({ item, avatar, base, size = 76 }: { item: Ite
           transform: `scale(${k})`,
         }}
       >
-        <BuddyAvatar avatar={avatar} equipped={eq} mood="gut" size={w} animate={false} />
+        <BuddyAvatar avatar={avatar} equipped={eq} mood="gut" size={w} animate={false} level={level} />
       </div>
     </div>
   );

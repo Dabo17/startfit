@@ -12,11 +12,11 @@ export default function Home() {
       <BuddyStage stage="strand" height={360}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 0, marginBottom: 2 }}>
           <div style={{ marginRight: -28, transform: "translateY(6px)" }}>
-            <BuddyAvatar avatar={{ skin: 3, hair: 3, hairColor: 0, shirt: 1 }} equipped={{ head: "cap", top: "hoodie", shoes: "neon", accessory: "none" }} mood="gut" size={120} />
+            <BuddyAvatar avatar={{ skin: 0, hair: 1, hairColor: 1, shirt: 1 }} equipped={{ head: "none", top: "tee", shoes: "standard", accessory: "none" }} mood="gut" size={120} level={1} />
           </div>
-          <BuddyAvatar avatar={{ skin: 1, hair: 1, hairColor: 2, shirt: 2 }} equipped={{ head: "stirnband", top: "tank", shoes: "standard", accessory: "sonnenbrille" }} mood="top" size={170} />
+          <BuddyAvatar avatar={{ skin: 3, hair: 2, hairColor: 0, shirt: 0 }} equipped={{ head: "none", top: "tee", shoes: "neon", accessory: "none" }} mood="top" size={170} level={8} />
           <div style={{ marginLeft: -28, transform: "translateY(6px)" }}>
-            <BuddyAvatar avatar={{ skin: 0, hair: 2, hairColor: 3, shirt: 4 }} equipped={{ head: "none", top: "trikot", shoes: "goldschuh", accessory: "medaille" }} mood="gut" size={120} />
+            <BuddyAvatar avatar={{ skin: 2, hair: 3, hairColor: 3, shirt: 2 }} equipped={{ head: "kopfhoerer", top: "tee", shoes: "standard", accessory: "none" }} mood="gut" size={120} level={5} />
           </div>
         </div>
       </BuddyStage>
@@ -26,8 +26,7 @@ export default function Home() {
         <span className="line2">Dein Buddy wartet schon.</span>
       </h1>
       <p className="muted" style={{ fontSize: 17 }}>
-        StartFit baut dir in 3 Minuten einen Trainingsplan, der zu deinem Alltag passt, und erklärt jede Übung. Dein Buddy
-        trainiert mit, levelt auf und schaltet mit dir Outfits, Bühnen und Farben frei.
+        StartFit baut dir in 3 Minuten einen Trainingsplan, der zu deinem Alltag passt, und erklärt jede Übung. Dein Buddy trainiert mit, entwickelt sich mit jedem Level weiter – vom Proto bis zum Titan – und schaltet Ausrüstung, Bühnen und Farben frei.
       </p>
 
       <div style={{ margin: "18px 0 22px" }}>

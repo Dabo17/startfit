@@ -112,7 +112,7 @@ export default function PlanPage() {
                 <>
                   <div className="fig">
                     <BuddyStage stage={normalizeEquipped(buddy.equipped).stage} height={80}>
-                      <BuddyAvatar avatar={buddy.avatar} equipped={normalizeEquipped(buddy.equipped)} mood={st.mood} size={58} animate={false} />
+                      <BuddyAvatar avatar={buddy.avatar} equipped={normalizeEquipped(buddy.equipped)} mood={st.mood} size={58} animate={false} level={st.level} />
                     </BuddyStage>
                   </div>
                   <div style={{ flex: 1 }}>

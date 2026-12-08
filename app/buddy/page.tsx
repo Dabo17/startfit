@@ -10,7 +10,7 @@ import { EXERCISE_BY_ID } from "@/convex/exercises";
 import { moodText, weekStart, xpForLevel } from "@/convex/gamification";
 import { formatMinutes } from "@/convex/planLogic";
 import BottomNav from "@/components/BottomNav";
-import BuddyAvatar from "@/components/BuddyAvatar";
+import BuddyAvatar, { EVOLUTIONS, evolutionFor, nextEvolution } from "@/components/BuddyAvatar";
 import BuddyCreator from "@/components/BuddyCreator";
 import BuddyStage from "@/components/BuddyStage";
 import Celebration from "@/components/Celebration";
@@ -63,6 +63,7 @@ export default function BuddyHome() {
           initialName={g.buddy?.buddyName}
           initialAvatar={g.buddy?.avatar}
           equipped={g.equipped}
+          level={g.stats.level}
           onDone={() => setEditing(false)}
           onCancel={g.buddy ? () => setEditing(false) : undefined}
         />
@@ -123,7 +124,9 @@ export default function BuddyHome() {
         <Celebration
           avatar={b.avatar}
           equipped={g.equipped}
+          level={g.stats.level}
           levelUp={news.levelUp}
+          level={s.level}
           items={news.newItems}
           achievements={news.newAchievements}
           onClose={news.markSeen}
@@ -155,14 +158,14 @@ export default function BuddyHome() {
             <XpRing level={s.level} pct={xpPct} />
             <div style={{ textAlign: "right" }}>
               <div className="display" style={{ fontSize: 28, fontWeight: 800, textShadow: "0 2px 14px rgba(0,0,0,0.45)", lineHeight: 1 }}>{b.buddyName}</div>
-              <div className="level-pill" style={{ marginTop: 8 }}>{s.levelTitle}</div>
+              <div className="level-pill" style={{ marginTop: 8 }}>{evolutionFor(s.level).name} · {s.levelTitle}</div>
             </div>
           </div>
           <div className="speech-wrap" style={{ top: 98 }}>
             <div className="speech">{moodText(s.mood, b.buddyName)}</div>
           </div>
           <div style={{ marginBottom: 6, position: "relative", zIndex: 1 }}>
-            <BuddyAvatar avatar={b.avatar} equipped={g.equipped} mood={s.mood} size={188} />
+            <BuddyAvatar avatar={b.avatar} equipped={g.equipped} mood={s.mood} size={188} level={s.level} />
           </div>
         </BuddyStage>
       </div>
@@ -217,13 +220,55 @@ export default function BuddyHome() {
         ))}
       </div>
 
+      {(() => {
+        const cur = evolutionFor(s.level);
+        const nxt = nextEvolution(s.level);
+        const need = nxt ? Math.max(0, xpForLevel(nxt.from) - s.totalXp) : 0;
+        const pct = nxt ? Math.min(1, s.totalXp / xpForLevel(nxt.from)) : 1;
+        return (
+          <>
+            <div className="section-title"><h2>Evolution</h2><span className="tiny">Stufe {cur.stage} von {EVOLUTIONS.length}</span></div>
+            <section className="evo card">
+              <div className="evo-track">
+                {EVOLUTIONS.map((e) => {
+                  const reached = s.level >= e.from;
+                  return (
+                    <div key={e.stage} className={`evo-step ${reached ? "on" : ""} ${e.stage === cur.stage ? "now" : ""}`}>
+                      <div className="evo-fig">
+                        <BuddyAvatar avatar={b.avatar} equipped={{ top: "tee", head: "none", accessory: "none", shoes: "standard" }} mood="gut" size={58} animate={false} level={e.from} />
+                        {!reached && <Icon name="lock" size={14} className="evo-lock" />}
+                      </div>
+                      <div className="evo-name">{e.name}</div>
+                      <div className="evo-lvl">Lv. {e.from}</div>
+                    </div>
+                  );
+                })}
+              </div>
+              {nxt ? (
+                <>
+                  <div className="row between" style={{ marginTop: 14 }}>
+                    <span className="small"><b style={{ color: "var(--ink)" }}>{nxt.name}</b> ab Level {nxt.from}</span>
+                    <span className="tiny" style={{ color: "var(--xp)", fontWeight: 650 }}>noch {need} XP</span>
+                  </div>
+                  <div className="meter-track" style={{ height: 6, marginTop: 8 }}>
+                    <div className="meter-fill" style={{ width: `${pct * 100}%`, background: "var(--xp)" }} />
+                  </div>
+                </>
+              ) : (
+                <p className="small" style={{ marginTop: 14, marginBottom: 0 }}>Höchste Stufe erreicht. {b.buddyName} ist ein Titan.</p>
+              )}
+            </section>
+          </>
+        );
+      })()}
+
       {rewards.length > 0 && (
         <>
           <div className="section-title"><h2>Als Nächstes freischalten</h2><Link href="/buddy/garderobe">Garderobe</Link></div>
           {rewards.map((x) => (
             <div key={`${x.item.slot}${x.item.id}`} className="person" style={{ borderTop: "1px solid var(--line)" }}>
               <div className="avatar-mini" style={{ flexBasis: 64, height: 64, background: "radial-gradient(circle at 50% 30%, rgba(139,124,255,0.35), rgba(0,0,0,0.25))" }}>
-                <ItemThumb item={x.item} avatar={b.avatar} base={g.equipped} size={64} />
+                <ItemThumb item={x.item} avatar={b.avatar} base={g.equipped} size={64} level={s.level} />
               </div>
               <div className="meta">
                 <div className="row between">
