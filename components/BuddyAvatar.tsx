@@ -327,7 +327,7 @@ export default function BuddyAvatar({
           <g>
             <path d="M84 166 L88 210 M156 166 L152 210" stroke={shirt} strokeWidth="8" />
             <path d="M104 143 L120 162 L136 143" fill={skin} stroke={shirt} strokeWidth="5" strokeLinejoin="round" />
-            <text x="121" y="201" textAnchor="middle" fontSize="36" fontWeight="900" fill={shirt} stroke={OUT} strokeWidth="2" paintOrder="stroke" fontFamily="var(--font-bricolage), Arial Black, sans-serif">7</text>
+            <text x="121" y="201" textAnchor="middle" fontSize="36" fontWeight="900" fill={shirt} stroke={OUT} strokeWidth="2" paintOrder="stroke" fontFamily="var(--font-display), Arial Black, sans-serif">7</text>
           </g>
         )}
         {top === "goldanzug" && (
@@ -557,7 +557,7 @@ export default function BuddyAvatar({
       </g>
 
       {mood === "muede" && (
-        <g fill="#B8B4E3" stroke={OUT} strokeWidth="1.5" paintOrder="stroke" fontWeight="800" fontFamily="var(--font-bricolage), sans-serif">
+        <g fill="#B8B4E3" stroke={OUT} strokeWidth="1.5" paintOrder="stroke" fontWeight="800" fontFamily="var(--font-display), sans-serif">
           <text x="182" y="50" fontSize="18">z</text>
           <text x="196" y="32" fontSize="24">Z</text>
         </g>

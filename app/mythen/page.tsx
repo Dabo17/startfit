@@ -79,7 +79,7 @@ export default function MythPage() {
           <p style={{ margin: 0 }}>{result.explanation}</p>
           {!["fehler", "kein_thema", "unbekannt"].includes(result.verdict) && (
             <p className="tiny" style={{ marginTop: 10, marginBottom: 0 }}>
-              {result.source === "ai" ? "✦ KI-generierte Einschätzung" : "Einschätzung nach sportwissenschaftlichem Konsens"} · ersetzt keine ärztliche Beratung
+              {result.source === "ai" ? "KI-generierte Einschätzung" : "Einschätzung nach sportwissenschaftlichem Konsens"} · ersetzt keine ärztliche Beratung
             </p>
           )}
         </div>

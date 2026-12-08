@@ -12,6 +12,8 @@ import BuddyStage from "@/components/BuddyStage";
 import { normalizeEquipped } from "@/convex/cosmetics";
 import { computeStats, moodText } from "@/convex/gamification";
 import { formatMinutes } from "@/convex/planLogic";
+import Icon from "@/components/Icon";
+import { GROUP_LABELS } from "@/components/ExercisePicker";
 import { useSessionToken } from "@/lib/session";
 
 export default function PlanPage() {
@@ -86,7 +88,7 @@ export default function PlanPage() {
         ) : plan.edited ? (
           <span className="badge xp">Angepasst</span>
         ) : plan.source === "ai" ? (
-          <span className="badge">✦ KI-generiert</span>
+          <span className="badge"><Icon name="sparkle" size={13} /> KI-generiert</span>
         ) : (
           <span className="badge neutral">Standardplan</span>
         )}
@@ -97,8 +99,8 @@ export default function PlanPage() {
       {saved && <div className="banner info">Gespeichert. Dein Plan ist aktualisiert.</div>}
 
       <div className="plan-actions">
-        <Link href="/plan/bearbeiten" className="btn secondary small" style={{ width: "100%", minHeight: 46 }}>Plan bearbeiten</Link>
-        <Link href="/plan/neu" className="btn secondary small" style={{ width: "100%", minHeight: 46 }}>Eigenen Plan erstellen</Link>
+        <Link href="/plan/bearbeiten" className="btn secondary small" style={{ width: "100%", minHeight: 46 }}><Icon name="edit" size={17} /> Bearbeiten</Link>
+        <Link href="/plan/neu" className="btn secondary small" style={{ width: "100%", minHeight: 46 }}><Icon name="plus" size={17} /> Eigener Plan</Link>
       </div>
 
       {buddy !== undefined && (
@@ -176,11 +178,11 @@ export default function PlanPage() {
       </div>
 
       <div className="card">
-        <div className="row between" style={{ marginBottom: 4 }}>
-          <h2 style={{ margin: 0 }}>{day.title.split(" · ")[1] ?? day.title}</h2>
-          <span className="tiny">ca. {formatMinutes(day.estMinutes)}</span>
+        <div className="row between" style={{ marginBottom: 4, alignItems: "flex-start" }}>
+          <h2 style={{ margin: 0, fontSize: 24 }}>{day.title.split(" · ")[1] ?? day.title}</h2>
+          <span className="badge neutral"><Icon name="clock" size={13} /> {formatMinutes(day.estMinutes)}</span>
         </div>
-        <p className="small muted">{day.focus}</p>
+        <p className="small muted" style={{ marginBottom: 8 }}>{day.focus}</p>
 
         {day.exercises.map((e: any, j: number) => {
           const ex = EXERCISE_BY_ID[e.exerciseId];
@@ -189,11 +191,15 @@ export default function PlanPage() {
           return (
             <div key={key} className="ex-row">
               <div className="ex-head">
-                <div>
-                  <div className="ex-name">{ex.name}</div>
+                <span className="ex-idx">{String(j + 1).padStart(2, "0")}</span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <Link href={`/uebung/${ex.id}`} className="ex-name" style={{ display: "block" }}>{ex.name}</Link>
                   <div className="ex-meta">
-                    {e.sets > 1 ? `${e.sets} Sätze × ${e.reps}` : e.reps}
-                    {ex.category === "mobilitaet" && (ex.id === "cooldown" ? " · zum Abschluss" : " · Aufwärmen")}
+                    {e.sets > 1 ? `${e.sets} × ${e.reps}` : e.reps}
+                  </div>
+                  <div className="chipline">
+                    <span>{ex.category === "mobilitaet" ? (ex.id === "cooldown" ? "Abschluss" : "Aufwärmen") : GROUP_LABELS[ex.group]}</span>
+                    {ex.advanced && <span style={{ color: "var(--energy)" }}>Fortgeschritten</span>}
                   </div>
                 </div>
                 <button
@@ -204,24 +210,23 @@ export default function PlanPage() {
                   {openWhy[key] ? "Schließen" : "Warum?"}
                 </button>
               </div>
-              {openWhy[key] && <div className="why-box">{e.why}</div>}
-              <div style={{ marginTop: 6 }}>
-                <Link className="link" href={`/uebung/${ex.id}`}>So geht&apos;s →</Link>
-              </div>
+              {openWhy[key] && <div className="why-box" style={{ marginLeft: 38 }}>{e.why}</div>}
             </div>
           );
         })}
       </div>
 
       <Link href={`/training/${dayIndex}`} className="btn" style={{ marginBottom: 12 }}>
+        <Icon name="play" fill stroke={0} size={18} />
         {dayIndex === nextIndex ? "Training starten" : "Dieses Training starten"}
       </Link>
-      <Link href="/mythen" className="card flat row between" style={{ display: "flex" }}>
-        <div>
-          <strong>🔎 Mythen-Check</strong>
+      <Link href="/mythen" className="card row between" style={{ display: "flex", marginTop: 18 }}>
+        <span className="icon-pill" style={{ background: "rgba(139,124,255,0.18)", color: "var(--violet)", flex: "0 0 46px" }}><Icon name="search" /></span>
+        <div style={{ flex: 1 }}>
+          <strong>Mythen-Check</strong>
           <div className="small muted">Tipp aus TikTok oder YouTube gehört? Prüf, ob er stimmt.</div>
         </div>
-        <span className="link">→</span>
+        <Icon name="chevron" size={18} style={{ color: "var(--ink-3)" }} />
       </Link>
       <p className="footer-note">
         {plan.source === "ai" ? "Inhalte sind KI-generiert und ersetzen" : "Der Plan ersetzt"} keine ärztliche Beratung.

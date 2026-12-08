@@ -5,6 +5,7 @@ import { useState } from "react";
 import { EXERCISE_BY_ID, Group, Location } from "@/convex/exercises";
 import { REPS_OPTIONS, defaultsFor, estimateDayMinutes, formatMinutes, Goal } from "@/convex/planLogic";
 import ExercisePicker, { GROUP_LABELS } from "./ExercisePicker";
+import Icon from "./Icon";
 
 export type EditExercise = { exerciseId: string; sets: number; reps: string; why?: string };
 export type EditDay = { title: string; focus?: string; exercises: EditExercise[] };
@@ -158,17 +159,17 @@ export default function PlanEditor({
                   <div className="tiny">{GROUP_LABELS[ex.group]} · {ex.muscles}</div>
                 </div>
                 <div className="icon-row">
-                  <button className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`${ex.name} nach oben`}>↑</button>
-                  <button className="icon-btn" onClick={() => move(i, 1)} disabled={i === day.exercises.length - 1} aria-label={`${ex.name} nach unten`}>↓</button>
-                  <button className="icon-btn" onClick={() => setPicker({ mode: "swap", index: i, group: ex.group })} aria-label={`${ex.name} tauschen`}>⇄</button>
-                  <button className="icon-btn danger" onClick={() => remove(i)} aria-label={`${ex.name} entfernen`}>✕</button>
+                  <button className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`${ex.name} nach oben`}><Icon name="up" size={18} /></button>
+                  <button className="icon-btn" onClick={() => move(i, 1)} disabled={i === day.exercises.length - 1} aria-label={`${ex.name} nach unten`}><Icon name="down" size={18} /></button>
+                  <button className="icon-btn" onClick={() => setPicker({ mode: "swap", index: i, group: ex.group })} aria-label={`${ex.name} tauschen`}><Icon name="swap" size={17} /></button>
+                  <button className="icon-btn danger" onClick={() => remove(i)} aria-label={`${ex.name} entfernen`}><Icon name="trash" size={17} /></button>
                 </div>
               </div>
               <div className="row" style={{ marginTop: 10, gap: 8 }}>
                 <div className="stepper" aria-label="Sätze">
-                  <button onClick={() => updateEx(i, { sets: Math.max(1, e.sets - 1) })} aria-label="Einen Satz weniger">−</button>
+                  <button onClick={() => updateEx(i, { sets: Math.max(1, e.sets - 1) })} aria-label="Einen Satz weniger"><Icon name="minus" size={18} /></button>
                   <span>{e.sets} {e.sets === 1 ? "Satz" : "Sätze"}</span>
-                  <button onClick={() => updateEx(i, { sets: Math.min(10, e.sets + 1) })} aria-label="Einen Satz mehr">+</button>
+                  <button onClick={() => updateEx(i, { sets: Math.min(10, e.sets + 1) })} aria-label="Einen Satz mehr"><Icon name="plus" size={18} /></button>
                 </div>
                 <select className="select" value={e.reps} onChange={(ev) => updateEx(i, { reps: ev.target.value })} aria-label="Wiederholungen oder Dauer">
                   {options.map((o) => (
@@ -181,7 +182,7 @@ export default function PlanEditor({
         })}
 
         <button className="btn secondary" style={{ marginTop: 14 }} onClick={() => setPicker({ mode: "add" })} disabled={day.exercises.length >= 20}>
-          + Übung hinzufügen
+          <Icon name="plus" size={18} /> Übung hinzufügen
         </button>
       </div>
 

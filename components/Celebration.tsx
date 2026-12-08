@@ -5,6 +5,8 @@ import type { Achievement, Equipped, Item } from "@/convex/cosmetics";
 import { levelTitle } from "@/convex/gamification";
 import BuddyAvatar, { Avatar } from "./BuddyAvatar";
 import BuddyStage from "./BuddyStage";
+import Medal from "./Medal";
+import { ACHIEVEMENT_ICONS } from "./Icon";
 
 const COLORS = ["#FFD23F", "#3DF2B0", "#FF7A5C", "#7FD8FF", "#B9A6FF", "#FFFFFF"];
 
@@ -72,7 +74,8 @@ export default function Celebration({
   return (
     <div className="celebrate" role="dialog" aria-modal="true" aria-label={title}>
       <Confetti />
-      <div className="box">
+      <div className="box" style={{ position: "relative" }}>
+        <div className="rays" aria-hidden />
         <BuddyStage stage={preview.stage} height={260}>
           <div style={{ marginBottom: -6 }}>
             <BuddyAvatar avatar={avatar} equipped={preview} mood="top" size={170} />
@@ -80,10 +83,15 @@ export default function Celebration({
         </BuddyStage>
         <h1 style={{ marginTop: 18 }}>{title}</h1>
         <p className="muted" style={{ marginBottom: 4 }}>{sub}</p>
-        {achievements.length > 0 && levelUp && (
-          <p className="small" style={{ color: "var(--xp)", fontWeight: 700, margin: "6px 0 0" }}>
-            Erfolg: {achievements.map((a) => `${a.icon} ${a.title}`).join(" · ")}
-          </p>
+        {achievements.length > 0 && (
+          <div className="row" style={{ justifyContent: "center", gap: 14, margin: "14px 0 4px", flexWrap: "wrap" }}>
+            {achievements.map((a) => (
+              <div key={a.id} style={{ width: 96 }}>
+                <Medal icon={ACHIEVEMENT_ICONS[a.id] ?? "star"} done size={64} />
+                <div className="tiny" style={{ color: "var(--ink)", fontWeight: 650 }}>{a.title}</div>
+              </div>
+            ))}
+          </div>
         )}
         {items.length > 0 && (
           <>

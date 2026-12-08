@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { EXERCISES, Exercise, Group, Location, allowedEquipment } from "@/convex/exercises";
+import Icon from "./Icon";
 
 export const GROUP_LABELS: Record<Group, string> = {
   brust: "Brust",
@@ -104,7 +105,7 @@ export default function ExercisePicker({
                     {e.muscles} · {EQUIP_LABEL[e.equipment]}
                   </div>
                 </div>
-                <span className={`pick-add ${taken ? "done" : ""}`} aria-hidden>{taken ? "✓" : "+"}</span>
+                <span className={`pick-add ${taken ? "done" : ""}`} aria-hidden><Icon name={taken ? "check" : "plus"} size={18} stroke={2.6} /></span>
               </button>
             );
           })}

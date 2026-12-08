@@ -9,6 +9,7 @@ import BottomNav from "@/components/BottomNav";
 import BuddyAvatar from "@/components/BuddyAvatar";
 import BuddyStage from "@/components/BuddyStage";
 import ItemThumb from "@/components/ItemThumb";
+import Icon from "@/components/Icon";
 import { applyTheme } from "@/components/ThemeApplier";
 import { useGame } from "@/lib/game";
 
@@ -115,7 +116,7 @@ export default function Wardrobe() {
               aria-label={`${item.name}${open ? "" : ", gesperrt"}`}
             >
               {isNew(item) && <span className="tag-new">Neu</span>}
-              {!open && <span className="lock" aria-hidden>🔒</span>}
+              {!open && <span className="lock" aria-hidden><Icon name="lock" size={14} /></span>}
               <div className="thumb">
                 <ItemThumb item={item} avatar={g.buddy!.avatar} base={equipped} size={76} />
               </div>

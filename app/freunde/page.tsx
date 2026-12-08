@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import BottomNav from "@/components/BottomNav";
 import BuddyAvatar from "@/components/BuddyAvatar";
 import BuddyStage from "@/components/BuddyStage";
+import Icon from "@/components/Icon";
 import { useSessionToken } from "@/lib/session";
 
 function Mini({ p }: { p: any }) {
@@ -215,14 +216,14 @@ export default function FriendsPage() {
           )}
           {friends.board.map((p: any, i: number) => (
             <div key={p.id} className={`person ${p.isMe ? "me" : ""}`}>
-              <div className={`rank ${i === 0 ? "gold" : ""}`}>{i === 0 ? "🏆" : i + 1}</div>
+              <div className={`rank ${i === 0 ? "gold" : ""}`}>{i === 0 ? <Icon name="crown" size={18} /> : i + 1}</div>
               <Mini p={p} />
               <div className="meta">
                 <div className="name">
                   {p.isMe ? "Du" : p.nickname}
                   {p.demo && <span className="badge neutral">Demo</span>}
                 </div>
-                <div className="sub">Lvl {p.level} {p.levelTitle} · {p.weekStreak > 0 ? `🔥 ${p.weekStreak} Wo.` : "noch keine Serie"}</div>
+                <div className="sub">Lvl {p.level} {p.levelTitle} · {p.weekStreak > 0 ? `Serie ${p.weekStreak} Wo.` : "noch keine Serie"}</div>
               </div>
               <div style={{ textAlign: "right" }}>
                 <div style={{ fontWeight: 800 }}>{p.weeklyXp}</div>

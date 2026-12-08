@@ -3,12 +3,13 @@
 import Link from "next/link";
 import BuddyAvatar from "@/components/BuddyAvatar";
 import BuddyStage from "@/components/BuddyStage";
+import Icon from "@/components/Icon";
 
 // Öffentliche Startseite. Angemeldete Nutzer leitet der AuthGate direkt weiter.
 export default function Home() {
   return (
     <main className="shell no-nav">
-      <BuddyStage stage="strand" height={330}>
+      <BuddyStage stage="strand" height={360}>
         <div style={{ display: "flex", alignItems: "flex-end", gap: 0, marginBottom: 2 }}>
           <div style={{ marginRight: -28, transform: "translateY(6px)" }}>
             <BuddyAvatar avatar={{ skin: 3, hair: 3, hairColor: 0, shirt: 1 }} equipped={{ head: "cap", top: "hoodie", shoes: "neon", accessory: "none" }} mood="gut" size={120} />
@@ -29,23 +30,23 @@ export default function Home() {
         trainiert mit, levelt auf und schaltet mit dir Outfits, Bühnen und Farben frei.
       </p>
 
-      <div className="card" style={{ margin: "18px 0" }}>
+      <div style={{ margin: "18px 0 22px" }}>
         <div className="feature">
-          <span className="dot" style={{ background: "var(--accent)" }} />
+          <span className="ic" style={{ background: "color-mix(in srgb, var(--accent) 16%, transparent)", color: "var(--accent)" }}><Icon name="target" /></span>
           <div>
             <strong>Ein Plan, dem du vertraust</strong>
             <div className="small muted">Ganzkörper oder Split, zu jeder Übung ein „Warum?“ statt Tipp-Chaos.</div>
           </div>
         </div>
         <div className="feature">
-          <span className="dot" style={{ background: "var(--xp)" }} />
+          <span className="ic" style={{ background: "color-mix(in srgb, var(--xp) 16%, transparent)", color: "var(--xp)" }}><Icon name="trophy" /></span>
           <div>
             <strong>XP für jedes Training</strong>
             <div className="small muted">Level aufsteigen, Erfolge sammeln, Garderobe füllen.</div>
           </div>
         </div>
         <div className="feature">
-          <span className="dot" style={{ background: "var(--energy)" }} />
+          <span className="ic" style={{ background: "color-mix(in srgb, var(--energy) 16%, transparent)", color: "var(--energy)" }}><Icon name="users" /></span>
           <div>
             <strong>Gemeinsam dranbleiben</strong>
             <div className="small muted">Freunde aus deiner Gegend, Wochen-Rangliste und Anstupsen.</div>

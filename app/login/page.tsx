@@ -4,6 +4,7 @@ import { useMutation } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { setToken } from "@/lib/session";
+import BuddyAvatar from "@/components/BuddyAvatar";
 
 const GENDERS = [
   { value: "weiblich", label: "Weiblich" },
@@ -74,7 +75,10 @@ export default function LoginPage() {
 
   return (
     <main className="shell no-nav">
-      <div className="hero" style={{ paddingBottom: 18 }}>
+      <div className="hero" style={{ paddingBottom: 18, position: "relative", overflow: "hidden", paddingRight: 120 }}>
+        <div style={{ position: "absolute", right: -6, bottom: -34 }} aria-hidden>
+          <BuddyAvatar avatar={{ skin: 2, hair: 1, hairColor: 2, shirt: 0 }} equipped={{ head: "stirnband", top: "tank" }} mood={mode === "login" ? "start" : "top"} size={128} />
+        </div>
         <h1 style={{ fontSize: 28 }}>{mode === "login" ? "Willkommen zurück!" : "Konto erstellen"}</h1>
         <p className="muted" style={{ margin: 0 }}>
           {mode === "login"

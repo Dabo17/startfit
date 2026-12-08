@@ -7,6 +7,7 @@ import { api } from "@/convex/_generated/api";
 import { LABELS, formatMinutes, recommendedSplit } from "@/convex/planLogic";
 import BottomNav from "@/components/BottomNav";
 import Onboarding from "@/components/Onboarding";
+import Icon from "@/components/Icon";
 import { clearToken, useSessionToken } from "@/lib/session";
 
 export default function ProfilePage() {
@@ -128,10 +129,10 @@ export default function ProfilePage() {
 
       <a href="/mythen" className="card flat row between" style={{ display: "flex", marginTop: 16 }}>
         <div>
-          <strong>🔎 Mythen-Check</strong>
+          <strong>Mythen-Check</strong>
           <div className="small muted">Fitness-Tipps aus dem Netz prüfen</div>
         </div>
-        <span className="link">→</span>
+        <Icon name="chevron" size={18} style={{ color: "var(--ink-3)" }} />
       </a>
 
       <div className="card flat" style={{ marginTop: 24 }}>

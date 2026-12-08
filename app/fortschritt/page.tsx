@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ITEMS } from "@/convex/cosmetics";
 import { EXERCISE_BY_ID } from "@/convex/exercises";
 import BottomNav from "@/components/BottomNav";
+import Medal from "@/components/Medal";
+import { ACHIEVEMENT_ICONS } from "@/components/Icon";
 import { useGame } from "@/lib/game";
 
 type Point = { t: number; v: number };
@@ -89,21 +91,16 @@ export default function AchievementsPage() {
         <div className="stat energy"><div className="val">{s.bestStreak}</div><div className="lbl">Beste Serie (Wochen)</div></div>
       </div>
 
-      <div className="ach-grid" style={{ marginBottom: 20 }}>
-        {g.achievements.map((a) => {
+      <div className="section-title"><h2>Medaillen</h2><span className="tiny">{done} / {g.achievements.length}</span></div>
+      <div className="ach-grid" style={{ marginBottom: 24 }}>
+        {[...g.achievements].sort((a, b) => Number(b.done) - Number(a.done)).map((a) => {
           const reward = rewardFor(a.id);
           return (
             <div key={a.id} className={`ach ${a.done ? "done" : ""}`}>
-              <div className="ic" aria-hidden>{a.icon}</div>
+              <Medal icon={ACHIEVEMENT_ICONS[a.id] ?? "star"} done={a.done} pct={a.current / a.target} />
               <div className="t">{a.title}</div>
-              <div className="d">{a.description}</div>
-              {!a.done && a.target > 1 && (
-                <>
-                  <div className="bar"><i style={{ width: `${(a.current / a.target) * 100}%` }} /></div>
-                  <div className="tiny" style={{ marginTop: 4 }}>{a.current} / {a.target}</div>
-                </>
-              )}
-              {reward && <div className="reward">{a.done ? "Freigeschaltet: " : "Belohnung: "}{reward.name}</div>}
+              <div className="d">{a.done ? a.description : a.target > 1 ? `${a.current} / ${a.target} · ${a.description}` : a.description}</div>
+              {reward && <div className="reward">{a.done ? reward.name : `Belohnung: ${reward.name}`}</div>}
             </div>
           );
         })}
@@ -117,8 +114,8 @@ export default function AchievementsPage() {
         </div>
       ) : (
         <>
-          <h2>Dein Verlauf</h2>
-          <p className="tiny" style={{ marginTop: -4 }}>{totalSets} Sätze geschafft, {s.weekCount} von {s.weekGoal} Trainings diese Woche</p>
+          <div className="section-title"><h2>Dein Verlauf</h2></div>
+          <p className="tiny" style={{ marginTop: -6 }}>{totalSets} Sätze geschafft, {s.weekCount} von {s.weekGoal} Trainings diese Woche</p>
           {sorted.map(([id, sr]) => {
             const ex = EXERCISE_BY_ID[id];
             const diff = sr.points[sr.points.length - 1].v - sr.points[0].v;
