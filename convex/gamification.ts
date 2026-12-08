@@ -18,6 +18,8 @@ export type Stats = {
   weekCount: number;
   weekGoal: number;
   weekStreak: number;
+  bestStreak: number;
+  goalWeeks: number; // Wochen, in denen das Ziel erreicht wurde
   totalWorkouts: number;
   lastWorkoutAt: number | null;
   energy: number; // 0–100
@@ -99,6 +101,23 @@ export function computeStats(workouts: WorkoutLike[], daysPerWeek: number, now =
     cursor -= 7 * DAY;
   }
 
+  // Beste Serie aller Zeiten und Anzahl erreichter Wochenziele
+  let bestStreak = 0;
+  let goalWeeks = 0;
+  const weeks = [...perWeek.keys()].sort((a, b) => a - b);
+  let run = 0;
+  let prev: number | null = null;
+  for (const w of weeks) {
+    const ok = (perWeek.get(w) ?? 0) >= goal;
+    if (ok) goalWeeks++;
+    if (ok && prev !== null && Math.round((w - prev) / (7 * DAY)) === 1 && run > 0) run++;
+    else run = ok ? 1 : 0;
+    if (!ok) run = 0;
+    prev = w;
+    bestStreak = Math.max(bestStreak, run);
+  }
+  bestStreak = Math.max(bestStreak, weekStreak);
+
   const level = levelFromXp(totalXp);
   const last = sorted.length ? sorted[sorted.length - 1].completedAt : null;
 
@@ -123,6 +142,8 @@ export function computeStats(workouts: WorkoutLike[], daysPerWeek: number, now =
     weekCount,
     weekGoal: goal,
     weekStreak,
+    bestStreak,
+    goalWeeks,
     totalWorkouts: sorted.length,
     lastWorkoutAt: last,
     energy,

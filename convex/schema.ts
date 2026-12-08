@@ -97,6 +97,16 @@ export default defineSchema({
     deviceId: v.string(),
     buddyName: v.string(),
     avatar: avatarValidator,
+    equipped: v.optional(
+      v.object({
+        head: v.string(),
+        top: v.string(),
+        shoes: v.string(),
+        accessory: v.string(),
+        stage: v.string(),
+        theme: v.string(),
+      }),
+    ),
     nickname: v.optional(v.string()),
     plzArea: v.optional(v.string()), // nur die ersten 3 Ziffern
     discoverable: v.boolean(),

@@ -2,53 +2,62 @@
 
 import Link from "next/link";
 import BuddyAvatar from "@/components/BuddyAvatar";
+import BuddyStage from "@/components/BuddyStage";
 
 // Öffentliche Startseite. Angemeldete Nutzer leitet der AuthGate direkt weiter.
 export default function Home() {
   return (
     <main className="shell no-nav">
-      <div className="hero">
-        <div className="eyebrow" style={{ color: "#9fb3aa" }}>StartFit · KI-Coach</div>
-        <h1>Schluss mit dem Tipp-Chaos.</h1>
-        <p className="muted" style={{ margin: 0 }}>
-          Dein persönlicher Trainingsplan in unter 3 Minuten – und zu jeder Übung erfährst du, warum sie für dich drin ist.
-        </p>
-      </div>
+      <BuddyStage stage="strand" height={330}>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 0, marginBottom: 2 }}>
+          <div style={{ marginRight: -28, transform: "translateY(6px)" }}>
+            <BuddyAvatar avatar={{ skin: 3, hair: 3, hairColor: 0, shirt: 1 }} equipped={{ head: "cap", top: "hoodie", shoes: "neon", accessory: "none" }} mood="gut" size={120} />
+          </div>
+          <BuddyAvatar avatar={{ skin: 1, hair: 1, hairColor: 2, shirt: 2 }} equipped={{ head: "stirnband", top: "tank", shoes: "standard", accessory: "sonnenbrille" }} mood="top" size={170} />
+          <div style={{ marginLeft: -28, transform: "translateY(6px)" }}>
+            <BuddyAvatar avatar={{ skin: 0, hair: 2, hairColor: 3, shirt: 4 }} equipped={{ head: "none", top: "trikot", shoes: "goldschuh", accessory: "medaille" }} mood="gut" size={120} />
+          </div>
+        </div>
+      </BuddyStage>
 
-      <div className="card">
-        <ul className="bullets">
-          <li>
-            <span className="ico">1</span>
-            <div>
-              <strong>Ein paar kurze Fragen</strong>
-              <div className="muted small">Ziel, Erfahrung, Zeit, Ort, Alltag und Plan-Art.</div>
-            </div>
-          </li>
-          <li>
-            <span className="ico">2</span>
-            <div>
-              <strong>Plan mit Begründung</strong>
-              <div className="muted small">Ganzkörper oder Split – jede Übung erklärt.</div>
-            </div>
-          </li>
-          <li>
-            <span className="ico">3</span>
-            <div>
-              <strong>Mit Buddy und Freunden dranbleiben</strong>
-              <div className="muted small">XP sammeln, Level aufsteigen, gegenseitig anstupsen.</div>
-            </div>
-          </li>
-        </ul>
-        <div style={{ display: "flex", justifyContent: "center", marginTop: 6 }}>
-          <BuddyAvatar mood="top" level={3} size={110} />
+      <h1 className="landing-title">
+        Trainier nie wieder allein.
+        <span className="line2">Dein Buddy wartet schon.</span>
+      </h1>
+      <p className="muted" style={{ fontSize: 17 }}>
+        StartFit baut dir in 3 Minuten einen Trainingsplan, der zu deinem Alltag passt, und erklärt jede Übung. Dein Buddy
+        trainiert mit, levelt auf und schaltet mit dir Outfits, Bühnen und Farben frei.
+      </p>
+
+      <div className="card" style={{ margin: "18px 0" }}>
+        <div className="feature">
+          <span className="dot" style={{ background: "var(--accent)" }} />
+          <div>
+            <strong>Ein Plan, dem du vertraust</strong>
+            <div className="small muted">Ganzkörper oder Split, zu jeder Übung ein „Warum?“ statt Tipp-Chaos.</div>
+          </div>
+        </div>
+        <div className="feature">
+          <span className="dot" style={{ background: "var(--xp)" }} />
+          <div>
+            <strong>XP für jedes Training</strong>
+            <div className="small muted">Level aufsteigen, Erfolge sammeln, Garderobe füllen.</div>
+          </div>
+        </div>
+        <div className="feature">
+          <span className="dot" style={{ background: "var(--energy)" }} />
+          <div>
+            <strong>Gemeinsam dranbleiben</strong>
+            <div className="small muted">Freunde aus deiner Gegend, Wochen-Rangliste und Anstupsen.</div>
+          </div>
         </div>
       </div>
 
       <div className="stack">
-        <Link href="/login?modus=registrieren" className="btn">Konto erstellen</Link>
+        <Link href="/login?modus=registrieren" className="btn">Jetzt starten</Link>
         <Link href="/login" className="btn ghost">Ich habe schon ein Konto</Link>
       </div>
-      <p className="footer-note">Ersetzt keine ärztliche Beratung</p>
+      <p className="footer-note">Ersetzt keine ärztliche Beratung.</p>
     </main>
   );
 }

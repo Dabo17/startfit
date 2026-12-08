@@ -40,7 +40,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       return;
     }
     if (isPublic) {
-      router.replace(me.hasProfile ? "/plan" : "/onboarding");
+      router.replace(me.hasProfile ? "/buddy" : "/onboarding");
       return;
     }
     if (!me.hasProfile && path !== "/onboarding") router.replace("/onboarding");

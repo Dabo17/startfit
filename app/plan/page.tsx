@@ -8,6 +8,8 @@ import { api } from "@/convex/_generated/api";
 import { EXERCISE_BY_ID } from "@/convex/exercises";
 import BottomNav from "@/components/BottomNav";
 import BuddyAvatar from "@/components/BuddyAvatar";
+import BuddyStage from "@/components/BuddyStage";
+import { normalizeEquipped } from "@/convex/cosmetics";
 import { computeStats, moodText } from "@/convex/gamification";
 import { formatMinutes } from "@/convex/planLogic";
 import { useSessionToken } from "@/lib/session";
@@ -69,15 +71,11 @@ export default function PlanPage() {
 
   return (
     <main className="shell">
-      <div className="row between">
-        <div className="eyebrow">Dein Wochenplan</div>
-        {plan.source === "ai" ? (
-          <span className="badge">✦ KI-generiert</span>
-        ) : (
-          <span className="badge neutral">Standardplan</span>
-        )}
+      <div className="row between" style={{ marginBottom: 2 }}>
+        <span className="eyebrow">Dein Wochenplan</span>
+        {plan.source === "ai" ? <span className="badge">✦ KI-generiert</span> : <span className="badge neutral">Standardplan</span>}
       </div>
-      <h1>{doneInPlan.length === 0 ? "Bereit für dein erstes Training?" : `Diese Woche: ${doneThisWeek} von ${plan.days.length}`}</h1>
+      <h1>{doneInPlan.length === 0 ? "Bereit für dein erstes Training?" : `Diese Woche ${doneThisWeek} von ${plan.days.length}`}</h1>
       <p className="muted">{plan.summary}</p>
 
       {buddy !== undefined && (
@@ -87,11 +85,15 @@ export default function PlanPage() {
               const st = computeStats(workouts ?? [], profile?.daysPerWeek ?? plan.days.length);
               return (
                 <>
-                  <div className="fig"><BuddyAvatar avatar={buddy.avatar} mood={st.mood} level={st.level} size={60} animate={false} /></div>
+                  <div className="fig">
+                    <BuddyStage stage={normalizeEquipped(buddy.equipped).stage} height={80}>
+                      <BuddyAvatar avatar={buddy.avatar} equipped={normalizeEquipped(buddy.equipped)} mood={st.mood} size={58} animate={false} />
+                    </BuddyStage>
+                  </div>
                   <div style={{ flex: 1 }}>
                     <div className="row between">
                       <strong>{buddy.buddyName}</strong>
-                      <span className="tiny">Lvl {st.level} · ⚡ {st.energy}%</span>
+                      <span className="badge xp">Level {st.level}</span>
                     </div>
                     <div className="small muted">{moodText(st.mood, buddy.buddyName)}</div>
                   </div>
@@ -100,10 +102,14 @@ export default function PlanPage() {
             })()
           ) : (
             <>
-              <div className="fig"><BuddyAvatar mood="start" size={60} animate={false} /></div>
+              <div className="fig">
+                <BuddyStage stage="studio" height={80}>
+                  <BuddyAvatar mood="start" size={58} animate={false} />
+                </BuddyStage>
+              </div>
               <div style={{ flex: 1 }}>
-                <strong>Hol dir einen Fitness-Buddy</strong>
-                <div className="small muted">Er trainiert mit dir, sammelt XP und freut sich über jedes Training. →</div>
+                <strong>Erstelle deinen Fitness-Buddy</strong>
+                <div className="small muted">Er trainiert mit dir, sammelt XP und schaltet Outfits und Bühnen frei.</div>
               </div>
             </>
           )}
@@ -124,7 +130,7 @@ export default function PlanPage() {
 
       {plan.notes.length > 0 && (
         <div className="card flat">
-          <div className="eyebrow" style={{ marginBottom: 6 }}>Passend zu deinem Alltag</div>
+          <h3 style={{ marginBottom: 8 }}>Passend zu deinem Alltag</h3>
           {plan.notes.map((n: string, i: number) => (
             <p key={i} className="small muted" style={{ marginBottom: i === plan.notes.length - 1 ? 0 : 8 }}>{n}</p>
           ))}

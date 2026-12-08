@@ -48,7 +48,6 @@ export default function MythPage() {
 
   return (
     <main className="shell">
-      <div className="eyebrow">Mythen-Check</div>
       <h1>Stimmt das wirklich?</h1>
       <p className="muted">Füge einen Tipp aus TikTok, YouTube oder von Freunden ein – dein Coach prüft ihn für dich.</p>
 

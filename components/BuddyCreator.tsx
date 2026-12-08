@@ -5,15 +5,19 @@ import { useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { getToken } from "@/lib/session";
 import BuddyAvatar, { Avatar, DEFAULT_AVATAR, HAIR_COLORS, HAIR_STYLES, SHIRTS, SKINS } from "./BuddyAvatar";
+import BuddyStage from "./BuddyStage";
+import type { Equipped } from "@/convex/cosmetics";
 
 export default function BuddyCreator({
   initialName,
   initialAvatar,
+  equipped,
   onDone,
   onCancel,
 }: {
   initialName?: string;
   initialAvatar?: Avatar;
+  equipped?: Equipped;
   onDone?: () => void;
   onCancel?: () => void;
 }) {
@@ -49,17 +53,20 @@ export default function BuddyCreator({
           <button className="back" onClick={onCancel}>← Abbrechen</button>
         </div>
       )}
-      <div className="eyebrow">Dein Fitness-Buddy</div>
-      <h1>{initialName ? "Aussehen ändern" : "Lern deinen Buddy kennen"}</h1>
+      <h1>{initialName ? "Aussehen ändern" : "Dein Trainingspartner"}</h1>
       {!initialName && (
         <p className="muted">
-          Dein Buddy trainiert mit dir. Trainierst du regelmäßig, ist er voller Energie – lässt du ihn hängen, wird er
-          müde. Mit jedem Level bekommt er neue Ausrüstung.
+          Dein Buddy trainiert mit dir. Bleibst du dran, strotzt er vor Energie – mit jedem Training sammelt ihr XP und
+          schaltet Outfits, Bühnen und App-Farben frei.
         </p>
       )}
 
-      <div className="buddy-stage">
-        <BuddyAvatar avatar={avatar} mood="start" level={1} size={160} />
+      <div style={{ position: "sticky", top: 8, zIndex: 3, marginBottom: 12 }}>
+        <BuddyStage stage={equipped?.stage ?? "studio"} height={250}>
+          <div style={{ marginBottom: 2 }}>
+            <BuddyAvatar avatar={avatar} equipped={equipped} mood="start" size={150} />
+          </div>
+        </BuddyStage>
       </div>
 
       <div className="card">
@@ -107,7 +114,7 @@ export default function BuddyCreator({
       </div>
 
       <button className="btn" onClick={submit} disabled={saving}>
-        {saving ? "Wird gespeichert …" : initialName ? "Speichern" : "Los geht's, Buddy!"}
+        {saving ? "Wird gespeichert …" : initialName ? "Speichern" : `${name.trim() || "Buddy"} erstellen`}
       </button>
     </div>
   );

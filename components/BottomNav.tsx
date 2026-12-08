@@ -13,32 +13,31 @@ const stroke = {
 
 const items = [
   {
-    href: "/plan",
-    label: "Plan",
-    icon: (
-      <svg viewBox="0 0 24 24" {...stroke}>
-        <rect x="4" y="4" width="16" height="17" rx="2" />
-        <path d="M8 2v4M16 2v4M8 11h8M8 15h5" />
-      </svg>
-    ),
-  },
-  {
     href: "/buddy",
     label: "Buddy",
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
-        <circle cx="12" cy="7" r="4" />
-        <path d="M5 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3" />
-        <path d="M9 7.5c1 1 5 1 6 0" />
+        <circle cx="12" cy="8" r="5" />
+        <path d="M4 22c.6-4.4 3.8-7 8-7s7.4 2.6 8 7" />
+        <path d="M10 8.5c.8.8 3.2.8 4 0" />
+      </svg>
+    ),
+  },
+  {
+    href: "/plan",
+    label: "Plan",
+    icon: (
+      <svg viewBox="0 0 24 24" {...stroke}>
+        <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
       </svg>
     ),
   },
   {
     href: "/fortschritt",
-    label: "Fortschritt",
+    label: "Erfolge",
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
-        <path d="M3 20h18M6 16l4-5 3 3 5-7" />
+        <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3" />
       </svg>
     ),
   },
@@ -59,7 +58,7 @@ const items = [
     icon: (
       <svg viewBox="0 0 24 24" {...stroke}>
         <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+        <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" />
       </svg>
     ),
   },

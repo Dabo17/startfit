@@ -10,8 +10,29 @@ import { useSessionToken } from "@/lib/session";
 import { firstNumber, suggestionFor, unitOf } from "@/lib/progression";
 import { computeStats } from "@/convex/gamification";
 import BuddyAvatar from "@/components/BuddyAvatar";
+import BuddyStage from "@/components/BuddyStage";
+import { normalizeEquipped } from "@/convex/cosmetics";
 
 type SetState = { reps: string; weight: string; done: boolean };
+
+/** Zählt die gewonnenen XP sichtbar hoch. */
+function CountUp({ to }: { to: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return setN(to);
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / 1100);
+      setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to]);
+  return <>{n}</>;
+}
 
 export default function TrainingPage() {
   const params = useParams<{ day: string }>();
@@ -124,13 +145,17 @@ export default function TrainingPage() {
       <main className="shell no-nav">
         <div className="center-screen">
           {buddy ? (
-            <div><BuddyAvatar avatar={buddy.avatar} mood="top" level={after.level} size={130} /></div>
+            <BuddyStage stage={normalizeEquipped(buddy.equipped).stage} height={250}>
+              <div style={{ marginBottom: 2 }}>
+                <BuddyAvatar avatar={buddy.avatar} equipped={normalizeEquipped(buddy.equipped)} mood="top" size={150} />
+              </div>
+            </BuddyStage>
           ) : (
             <div style={{ fontSize: 48 }} aria-hidden>🎉</div>
           )}
           <h1>Training geschafft!</h1>
-          <div className="xp-gain">+{gained} XP</div>
-          {levelUp && <div className="banner info">🎉 Level {after.level} erreicht – {after.levelTitle}!</div>}
+          <div className="xp-gain">+<CountUp to={gained} /> XP</div>
+          {levelUp && <div className="banner info">Level {after.level} erreicht! Bei deinem Buddy wartet eine Überraschung.</div>}
           {buddy && <p className="small muted">{buddy.buddyName} ist wieder voller Energie.</p>}
           <p className="muted">{doneSets} von {totalSets} Sätzen erledigt. Wie war es für dich?</p>
           <div className="stack" style={{ marginTop: 10 }}>

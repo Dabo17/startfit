@@ -5,6 +5,7 @@ import { mutation, query } from "./_generated/server";
 import { avatarValidator } from "./schema";
 import { computeStats, levelFromXp, levelTitle } from "./gamification";
 import { ownerOrNull } from "./session";
+import { ITEMS, computeAchievements, isUnlocked, normalizeEquipped } from "./cosmetics";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -83,6 +84,7 @@ async function publicView(ctx: any, doc: any) {
     nickname: doc.nickname ?? doc.buddyName,
     buddyName: doc.buddyName,
     avatar: doc.avatar,
+    equipped: normalizeEquipped(doc.equipped),
     region: doc.plzArea ? `PLZ ${doc.plzArea}xx` : null,
     info: await trainingInfo(ctx, doc),
     demo: !!doc.demo,
@@ -133,6 +135,7 @@ export const me = query({
       id: doc._id,
       buddyName: doc.buddyName,
       avatar: doc.avatar,
+      equipped: normalizeEquipped(doc.equipped),
       nickname: doc.nickname ?? null,
       plzArea: doc.plzArea ?? null,
       discoverable: doc.discoverable,
@@ -238,10 +241,10 @@ export const saveSocial = mutation({
 });
 
 const DEMO_PROFILES = [
-  { deviceId: "demo-lena", nickname: "Lena", buddyName: "Fritzi", avatar: { skin: 1, hair: 1, hairColor: 2, shirt: 3 }, plzArea: "353", totalXp: 1180, weeklyXp: 240, weekStreak: 4, label: "trainiert 3× pro Woche im Studio, meist abends" },
-  { deviceId: "demo-murat", nickname: "Murat", buddyName: "Bolt", avatar: { skin: 3, hair: 0, hairColor: 0, shirt: 1 }, plzArea: "353", totalXp: 620, weeklyXp: 165, weekStreak: 2, label: "trainiert 4× pro Woche im Studio, meist morgens" },
-  { deviceId: "demo-sabine", nickname: "Sabine", buddyName: "Hanni", avatar: { skin: 0, hair: 2, hairColor: 3, shirt: 4 }, plzArea: "354", totalXp: 300, weeklyXp: 95, weekStreak: 1, label: "trainiert 2× pro Woche zuhause, meist mittags" },
-  { deviceId: "demo-jonas", nickname: "Jonas", buddyName: "Turbo", avatar: { skin: 2, hair: 3, hairColor: 1, shirt: 0 }, plzArea: "353", totalXp: 140, weeklyXp: 60, weekStreak: 0, label: "trainiert 3× pro Woche zuhause, meist abends" },
+  { deviceId: "demo-lena", nickname: "Lena", buddyName: "Fritzi", avatar: { skin: 1, hair: 1, hairColor: 2, shirt: 3 }, plzArea: "353", totalXp: 1180, weeklyXp: 240, weekStreak: 4, label: "trainiert 3× pro Woche im Studio, meist abends", equipped: { head: "cap", top: "hoodie", shoes: "neon", accessory: "sonnenbrille", stage: "strand", theme: "koralle" } },
+  { deviceId: "demo-murat", nickname: "Murat", buddyName: "Bolt", avatar: { skin: 3, hair: 0, hairColor: 0, shirt: 1 }, plzArea: "353", totalXp: 620, weeklyXp: 165, weekStreak: 2, label: "trainiert 4× pro Woche im Studio, meist morgens", equipped: { head: "stirnband", top: "tank", shoes: "standard", accessory: "schweissbaender", stage: "park", theme: "volt" } },
+  { deviceId: "demo-sabine", nickname: "Sabine", buddyName: "Hanni", avatar: { skin: 0, hair: 2, hairColor: 3, shirt: 4 }, plzArea: "354", totalXp: 300, weeklyXp: 95, weekStreak: 1, label: "trainiert 2× pro Woche zuhause, meist mittags", equipped: { head: "stirnband", top: "tee", shoes: "standard", accessory: "none", stage: "park", theme: "mint" } },
+  { deviceId: "demo-jonas", nickname: "Jonas", buddyName: "Turbo", avatar: { skin: 2, hair: 3, hairColor: 1, shirt: 0 }, plzArea: "353", totalXp: 140, weeklyXp: 60, weekStreak: 0, label: "trainiert 3× pro Woche zuhause, meist abends", equipped: { head: "none", top: "tee", shoes: "standard", accessory: "none", stage: "studio", theme: "mint" } },
 ];
 
 /** Legt einmalig klar gekennzeichnete Demo-Profile an, damit "In der Nähe" im Prototyp nicht leer ist. */
@@ -250,7 +253,10 @@ export const ensureDemo = mutation({
   handler: async (ctx) => {
     for (const d of DEMO_PROFILES) {
       const exists = await getMe(ctx, d.deviceId);
-      if (exists) continue;
+      if (exists) {
+        if (!exists.equipped) await ctx.db.patch(exists._id, { equipped: d.equipped });
+        continue;
+      }
       await ctx.db.insert("social", {
         deviceId: d.deviceId,
         nickname: d.nickname,
@@ -262,6 +268,7 @@ export const ensureDemo = mutation({
         demo: true,
         demoLabel: d.label,
         demoStats: { totalXp: d.totalXp, weeklyXp: d.weeklyXp, weekStreak: d.weekStreak },
+        equipped: d.equipped,
       });
     }
   },
@@ -359,5 +366,49 @@ export const markNudgesSeen = mutation({
       .withIndex("by_to", (q: any) => q.eq("to", meDoc._id))
       .collect();
     for (const n of list) if (!n.seen) await ctx.db.patch(n._id, { seen: true });
+  },
+});
+
+/** Ausrüstung anlegen – der Server prüft, ob jedes Teil wirklich freigeschaltet ist. */
+export const saveEquipped = mutation({
+  args: {
+    token: v.string(),
+    equipped: v.object({
+      head: v.string(),
+      top: v.string(),
+      shoes: v.string(),
+      accessory: v.string(),
+      stage: v.string(),
+      theme: v.string(),
+    }),
+  },
+  handler: async (ctx, { token, equipped }) => {
+    const deviceId = (await ownerOrNull(ctx, token)) ?? "";
+    const meDoc = await getMe(ctx, deviceId);
+    if (!meDoc) return { ok: false };
+    const workouts = await ctx.db
+      .query("workouts")
+      .withIndex("by_device", (q: any) => q.eq("deviceId", deviceId))
+      .collect();
+    const profile = await ctx.db
+      .query("profiles")
+      .withIndex("by_device", (q: any) => q.eq("deviceId", deviceId))
+      .unique();
+    const { out, inc } = await allFriendships(ctx, meDoc._id);
+    const friends = [...out, ...inc].filter((f: any) => f.status === "accepted").length;
+    const stats = computeStats(workouts, profile?.daysPerWeek ?? 3);
+    const done = new Set(
+      computeAchievements({ stats, workouts, friends })
+        .filter((a) => a.done)
+        .map((a) => a.id as string),
+    );
+    const safe: any = normalizeEquipped(null);
+    for (const slot of Object.keys(safe)) {
+      const wanted = (equipped as any)[slot];
+      const item = ITEMS.find((i) => i.slot === slot && i.id === wanted);
+      if (item && isUnlocked(item, stats.level, done)) safe[slot] = wanted;
+    }
+    await ctx.db.patch(meDoc._id, { equipped: safe });
+    return { ok: true, equipped: safe };
   },
 });

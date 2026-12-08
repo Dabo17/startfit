@@ -75,7 +75,6 @@ export default function LoginPage() {
   return (
     <main className="shell no-nav">
       <div className="hero" style={{ paddingBottom: 18 }}>
-        <div className="eyebrow" style={{ color: "#9fb3aa" }}>StartFit · KI-Coach</div>
         <h1 style={{ fontSize: 28 }}>{mode === "login" ? "Willkommen zurück!" : "Konto erstellen"}</h1>
         <p className="muted" style={{ margin: 0 }}>
           {mode === "login"

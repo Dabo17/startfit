@@ -6,12 +6,15 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import BottomNav from "@/components/BottomNav";
 import BuddyAvatar from "@/components/BuddyAvatar";
+import BuddyStage from "@/components/BuddyStage";
 import { useSessionToken } from "@/lib/session";
 
 function Mini({ p }: { p: any }) {
   return (
     <div className="avatar-mini">
-      <BuddyAvatar avatar={p.avatar} mood={p.mood} level={p.level} size={52} animate={false} />
+      <BuddyStage stage={p.equipped?.stage ?? "studio"} height={66}>
+        <BuddyAvatar avatar={p.avatar} equipped={p.equipped} mood={p.mood} size={50} animate={false} />
+      </BuddyStage>
     </div>
   );
 }
@@ -67,7 +70,6 @@ export default function FriendsPage() {
   if (me === null) {
     return (
       <main className="shell">
-        <div className="eyebrow">Freunde</div>
         <h1>Gemeinsam bleibt man dran</h1>
         <p className="muted">Erstelle zuerst deinen Fitness-Buddy – er ist dein Profilbild für Freunde.</p>
         <Link href="/buddy" className="btn">Buddy erstellen</Link>
@@ -115,7 +117,6 @@ export default function FriendsPage() {
   return (
     <main className="shell">
       {toast && <div className="toast" role="status">{toast}</div>}
-      <div className="eyebrow">Freunde</div>
       <h1>Gemeinsam bleibt man dran</h1>
       <p className="muted">Finde Leute aus deiner Gegend, vergleicht eure Wochen-XP und stupst euch gegenseitig an.</p>
 

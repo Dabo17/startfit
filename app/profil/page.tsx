@@ -80,7 +80,6 @@ export default function ProfilePage() {
 
   return (
     <main className="shell">
-      <div className="eyebrow">Profil</div>
       <h1>{account ? `Hallo ${account.name}!` : "Dein Profil"}</h1>
 
       {account && (
