@@ -131,7 +131,7 @@ export default function BuddyHome() {
       )}
 
       <div className="home-stage">
-        <BuddyStage stage={g.equipped.stage} height={410}>
+        <BuddyStage stage={g.equipped.stage} height={440}>
           <div className="stage-top">
             <XpRing level={s.level} pct={xpPct} />
             <div style={{ textAlign: "center", flex: 1 }}>
